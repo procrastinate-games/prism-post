@@ -1,0 +1,24 @@
+{
+  "name": "prism-post",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Prism Post - a 90-second one-tap sorting arcade game.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "npm run test:unit && npm run test:browser",
+    "test:unit": "node --test tests/unit/*.test.mjs",
+    "test:browser": "npm run build && node scripts/browser-smoke.mjs",
+    "cover": "npm run build && node scripts/make-cover.mjs"
+  },
+  "dependencies": {
+    "@fontsource/nunito": "^5.2.5",
+    "@fontsource/pacifico": "^5.2.5",
+    "phaser": "3.90.0"
+  },
+  "devDependencies": {
+    "vite": "^7.1.7"
+  }
+}

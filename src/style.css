@@ -1,0 +1,312 @@
+/* Prism Post shell: full-viewport stage, DOM accessibility overlay above the canvas. */
+
+:root {
+  --pp-night: #150b2e;
+  --pp-night-2: #221247;
+  --pp-cream: #fff6e6;
+  --pp-ink: #2a1650;
+  --pp-rose: #ff7fb0;
+  --pp-amber: #ffc857;
+  --pp-teal: #49dccb;
+  --pp-violet: #b497ff;
+  --pp-panel: rgba(24, 12, 50, 0.94);
+  --pp-panel-edge: rgba(255, 246, 230, 0.22);
+  --font-ui: 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--pp-night);
+  color: var(--pp-cream);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 30%, #2a1658 0%, #190d38 52%, #0e0622 100%);
+  isolation: isolate;
+}
+
+#stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  outline: none;
+}
+
+/* The DOM layer sits above the canvas. It is click-through except for real controls. */
+#overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-family: var(--font-ui);
+}
+
+#overlay button {
+  font-family: var(--font-ui);
+}
+
+/* Transparent hit-areas above canvas-drawn pills. The canvas draws the visuals;
+   the real <button> supplies semantics, focus rings and hit targets. */
+.pp-hit {
+  position: absolute;
+  pointer-events: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.pp-hit:focus {
+  outline: none;
+}
+
+.pp-hit:focus-visible {
+  outline: 3px solid var(--pp-cream);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px rgba(180, 151, 255, 0.55);
+}
+
+.pp-hit:active {
+  transform: translateY(1px);
+}
+
+/* Globe language pill (DOM-drawn button so the icon and label stay crisp). */
+.pp-globe {
+  position: absolute;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin: 0;
+  padding: 0 9px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 246, 230, 0.34);
+  background: linear-gradient(180deg, rgba(52, 30, 96, 0.92), rgba(32, 17, 66, 0.94));
+  color: var(--pp-cream);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  box-shadow:
+    0 2px 0 rgba(10, 4, 24, 0.55),
+    0 8px 18px rgba(8, 3, 22, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-appearance: none;
+  appearance: none;
+  transition:
+    transform 120ms ease,
+    border-color 120ms ease,
+    background 120ms ease;
+}
+
+.pp-globe:hover {
+  border-color: rgba(255, 246, 230, 0.7);
+}
+
+.pp-globe:active {
+  transform: translateY(1px);
+}
+
+.pp-globe[aria-expanded='true'] {
+  border-color: var(--pp-amber);
+  background: linear-gradient(180deg, rgba(70, 42, 124, 0.96), rgba(40, 22, 80, 0.96));
+}
+
+.pp-globe:focus {
+  outline: none;
+}
+
+.pp-globe:focus-visible {
+  outline: 3px solid var(--pp-cream);
+  outline-offset: 3px;
+}
+
+.pp-globe svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  display: block;
+}
+
+.pp-globe .pp-globe-code {
+  font-size: 12px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+/* Language popover */
+.pp-lang-pop {
+  position: absolute;
+  pointer-events: auto;
+  min-width: 172px;
+  padding: 8px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #2c185a 0%, #1c0e3e 100%);
+  border: 1.5px solid rgba(255, 246, 230, 0.3);
+  box-shadow:
+    0 3px 0 rgba(8, 3, 20, 0.6),
+    0 18px 40px rgba(5, 2, 16, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  color: var(--pp-cream);
+  z-index: 5;
+}
+
+.pp-lang-title {
+  margin: 2px 8px 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 246, 230, 0.62);
+}
+
+.pp-lang-opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  margin: 2px 0;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--pp-cream);
+  font-size: 15px;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.pp-lang-opt:hover {
+  background: rgba(255, 246, 230, 0.1);
+}
+
+.pp-lang-opt[aria-pressed='true'] {
+  background: linear-gradient(90deg, rgba(255, 127, 176, 0.3), rgba(180, 151, 255, 0.32));
+  box-shadow: inset 0 0 0 1.5px rgba(255, 246, 230, 0.45);
+}
+
+.pp-lang-opt:focus {
+  outline: none;
+}
+
+.pp-lang-opt:focus-visible {
+  outline: 3px solid var(--pp-cream);
+  outline-offset: 2px;
+}
+
+.pp-lang-opt .pp-check {
+  font-size: 14px;
+  color: var(--pp-amber);
+  opacity: 0;
+}
+
+.pp-lang-opt[aria-pressed='true'] .pp-check {
+  opacity: 1;
+}
+
+/* Visually hidden screen-reader content */
+.pp-sr {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+#boot {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(120% 90% at 50% 30%, #2a1658 0%, #190d38 52%, #0e0622 100%);
+  color: var(--pp-cream);
+  font: 800 16px/1.4 var(--font-ui);
+  letter-spacing: 0.04em;
+  z-index: 10;
+  transition: opacity 220ms ease;
+  pointer-events: none;
+}
+
+#boot.pp-boot-hidden {
+  opacity: 0;
+}
+
+#boot.pp-error {
+  pointer-events: auto;
+  padding: 24px;
+  text-align: center;
+}
+
+.noscript {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 24px;
+  color: var(--pp-cream);
+  background: var(--pp-night);
+  font: 700 16px/1.5 var(--font-ui);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pp-globe,
+  #boot {
+    transition: none;
+  }
+}
