@@ -1,29 +1,25 @@
 {
   "schemaVersion": 1,
-  "slug": "game-template",
+  "slug": "prism-post",
   "status": "draft",
-  "title": "Your game title",
-  "shortDescription": "A short invitation to play.",
-  "description": "Describe the player, goal, and main challenge in two or three sentences.",
-  "primaryCategory": "Casual",
-  "categories": [
-    "Casual"
-  ],
+  "title": "Prism Post",
+  "shortDescription": "Spin the sorter to match glowing envelopes on the midnight mail shift.",
+  "description": "Line up the heart, star or moon at the top of the wheel before each letter arrives. Match five letters in a row for double points, then keep up as the mail gets faster. Finish the 90-second shift before three mistakes crack all your seals.",
+  "primaryCategory": "Arcade",
+  "categories": ["Arcade", "Casual"],
   "dimension": "2D",
   "controls": [
-    "Describe keyboard controls.",
-    "Describe touch controls."
+    "Click, tap or press Space to turn the wheel one step.",
+    "Use the pause button, P or Escape to pause and resume."
   ],
   "languages": "English, Russian",
-  "saveNote": "Describe what is saved locally.",
-  "coverAlt": "Describe the game cover.",
-  "accent": "lime",
+  "saveNote": "Your best shift and language choice are saved in this browser when local storage is available.",
+  "coverAlt": "A glowing envelope approaches a three-symbol sorting wheel above pink, gold and turquoise mailboxes.",
+  "accent": "purple",
   "startQuery": "",
   "featured": false,
   "showSource": false,
-  "supportedDevices": [
-    "desktop",
-    "mobile"
-  ],
-  "useCustomDomain": true
+  "supportedDevices": ["desktop", "mobile"],
+  "useCustomDomain": true,
+  "lastModified": "2026-12-29"
 }

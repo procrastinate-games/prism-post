@@ -162,15 +162,25 @@ export function createDomOverlay(rootEl, handlers = {}) {
     if (!layout) return;
     for (const b of screen.buttons) {
       const css = rectToCss(b.rect, layout.s);
+      // Every interactive hit area is at least 44 x 44 CSS pixels, even on
+      // small viewports where the design-unit pill scales below that.
+      const w = Math.max(css.w, 44);
+      const h = Math.max(css.h, 44);
+      let x = css.x;
+      let y = css.y;
+      if (w > css.w) x -= (w - css.w) / 2;
+      if (h > css.h) y -= (h - css.h) / 2;
+      x = clamp(x, 0, Math.max(0, layout.cssW - w));
+      y = clamp(y, 0, Math.max(0, layout.cssH - h));
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'pp-hit';
       btn.dataset.action = b.id;
       btn.setAttribute('aria-label', b.aria);
-      btn.style.left = `${css.x}px`;
-      btn.style.top = `${css.y}px`;
-      btn.style.width = `${css.w}px`;
-      btn.style.height = `${css.h}px`;
+      btn.style.left = `${Math.round(x)}px`;
+      btn.style.top = `${Math.round(y)}px`;
+      btn.style.width = `${Math.round(w)}px`;
+      btn.style.height = `${Math.round(h)}px`;
       btn.addEventListener('pointerenter', () => handlers.onHover?.(b.id, true));
       btn.addEventListener('pointerleave', () => {
         handlers.onHover?.(b.id, false);
@@ -199,7 +209,7 @@ export function createDomOverlay(rootEl, handlers = {}) {
     }
     const uiScale = clamp(layout.s, 0.72, 1.5);
     const gw = Math.max(48, 68 * uiScale);
-    const gh = Math.max(40, 44 * uiScale);
+    const gh = Math.max(44, 44 * uiScale);
     const right = (g.x + g.w) * layout.s;
     const top = g.y * layout.s;
     globe.hidden = false;

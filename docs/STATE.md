@@ -1,18 +1,15 @@
-# Prism Post · 2026-12-28
+# Prism Post · 2026-12-29
 
-Private draft for pg-website #59. The first free DeepSeek attempt stopped on the OpenCode usage limit. This checkpoint is not playable. The plan describes intended behavior, not verified browser features.
+Playable 0.1.0 draft for [pg-website 59](https://github.com/procrastinate-games/pg-website/issues/59) on `experiment/59-prism-post`. Template policy checked at `0f10bdc2cf1fc55cea4dfb803f6bc2d5cddc820d`. No release, no portal changes.
 
-- Node unit tests passed 26/27. The translation usage check found 9 keys and expects more than 30. Recheck after UI integration without weakening the assertion.
-- Vite cannot resolve src/main.js. Connect the Phaser scene, simulation, art, input and DOM overlay. Verify timing, pause and restart, localization, storage and responsive layouts.
-- Finish the draft manifest, cover and cover generator, README, credit notices and browser smoke script. Check npm ci, npm test and npm run build, then verify the built game in a muted desktop and mobile iframe. Keep publication separate.
-- Template policy revision 0f10bdc2cf1fc55cea4dfb803f6bc2d5cddc820d. Refresh before resuming.
+DeepSeek V4.1 Flash Free connected the simulation to Phaser, menus and input, corrected spawn timing, revised the layout and translations, added unit and Chrome checks and wrote the cover capture script. Zen reached its free usage limit before handoff. The parent finished draft metadata, credits, instructions, cover capture, symbol contrast/orientation and the wheel tween.
 
-## Independent review of 6947b88
+## Verification
 
-Keep the simulation and catalogs. Before browser acceptance, address these points from Gemini Neon and the parent checks.
+- From the original checkpoint, Vite could not load main.js, 26 of 27 unit tests passed, and seed 42 emitted its first spawn at 3.8 s with a single four-second step. The new simulation reports 0.8 s with both step sizes.
+- A clean install and build produced the same static files as the preview. Publisher v3 (pinned by the existing workflow) validated both copies of game.json as draft. Reconcile the requested v8 release path separately before any publication.
+- 34 unit tests and 173 browser checks passed with npm test. The browser suite uses isolated muted Chrome with synthetic input and visibility changes. Full shifts use an accelerated simulation clock. Seed 42 sorted all 38 envelopes across three speeds, doubled points from five, reached the ten-sort celebration and ended once at 90 s. Three mistakes produced the other ending.
+- English and Russian were checked for menu, pause, HUD, results, translation keys and plural agreement. Checked iframe views at 960×600, 360×640 and 640×360, storage denial, locale persistence and Canvas fallback. No external game requests or browser errors in the suite.
+- A separate real-time input check used a Russian browser locale, confirmed English first launch, changed to Russian, used touch and Space through three restarts, scored 100, paused, rotated the viewport and resumed without losing the score. The seventh turn originally replayed previous revolutions. Its continuous angle now moves from −840° to −960° with a short spring effect.
 
-- Reproduced with createRun(42) and stepSim(state, 4). The first spawn event reports 3.8 seconds instead of its scheduled 0.8. Include spawn boundaries in stepping and compare event times across small and large steps.
-- In art.js use numeric palette values for Phaser symbol fills. Resolve addButton's unused parent parameter and check texture recreation and disc direction in the scene.
-- At 360 × 640 the best score and streak start at y=58 and y=62. Check actual bounds after wiring the scene, including Russian labels. Keep touch targets at least 44 CSS pixels.
-- Fix Russian singular agreement in sr.result and tests, including 21. Use consistent forms of address and localize the Space key and seconds.
-- Issue #59 requires a ten-sort streak test. It does not specify a ten-sort threshold for the bonus. Keep the planned multiplier starting at five and the milestone at ten.
+The preview is for playtesting. Physical phones, Safari, Firefox and a full real-time human round remain unverified. Keep the game private. Rebuild any saved revision with npm ci and npm run build in a clean checkout. The previous checkpoint 0b73e6f is not playable.

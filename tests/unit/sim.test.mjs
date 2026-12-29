@@ -246,3 +246,76 @@ test('events of a single step are event-accurate and do not double count', () =>
   assert.equal(stateB.elapsed, 9);
   assert.deepEqual(getSnapshot(stateA), getSnapshot(stateB));
 });
+
+test('spawn events fire at their scheduled times even inside one long step', () => {
+  const state = createRun(42);
+  const first = state.schedule[0];
+  const events = stepSim(state, 4);
+  const spawns = events.filter((e) => e.type === 'spawn');
+  assert.ok(spawns.length >= 1);
+  assert.equal(spawns[0].envelope.id, 0);
+  assert.ok(Math.abs(spawns[0].at - first.spawnAt) < 1e-9, `expected ${first.spawnAt}, got ${spawns[0].at}`);
+  for (const ev of spawns) {
+    const env = state.schedule[ev.envelope.id];
+    assert.ok(Math.abs(ev.at - env.spawnAt) < 1e-9, `spawn ${env.id} at ${ev.at}, expected ${env.spawnAt}`);
+  }
+  // A tier change happens on the first spawn of that tier, never at the step end.
+  const tierEvents = events.filter((e) => e.type === 'tierChanged');
+  for (const ev of tierEvents) {
+    const firstOfTier = state.schedule.find((e) => e.tier === ev.tier);
+    assert.ok(Math.abs(ev.at - firstOfTier.spawnAt) < 1e-9);
+  }
+});
+
+test('small and large steps emit the same events with the same timestamps', () => {
+  for (const seed of [42, 2026, 314159]) {
+    const fine = createRun(seed);
+    const coarse = createRun(seed);
+    const fineEvents = [];
+    for (let i = 0; i < 200 && !fine.ended; i++) fineEvents.push(...stepSim(fine, 0.05));
+    const coarseEvents = [];
+    for (let i = 0; i < 20 && !coarse.ended; i++) coarseEvents.push(...stepSim(coarse, 0.5));
+
+    const slim = (list) =>
+      list.map((e) => ({
+        type: e.type,
+        at: Number(e.at.toFixed(6)),
+        id: e.envelope ? e.envelope.id : null,
+        correct: e.correct,
+        points: e.points,
+        tier: e.tier,
+      }));
+    assert.deepEqual(slim(fineEvents), slim(coarseEvents), `seed ${seed} events differ`);
+    const snap = (st) => {
+      const s = getSnapshot(st);
+      return {
+        ...s,
+        elapsed: Number(s.elapsed.toFixed(6)),
+        remaining: Number(s.remaining.toFixed(6)),
+        inFlight: s.inFlight.map((e) => ({
+          ...e,
+          progress: Number(e.progress.toFixed(6)),
+          timeToGate: Number(e.timeToGate.toFixed(6)),
+        })),
+      };
+    };
+    assert.deepEqual(snap(fine), snap(coarse), `seed ${seed} snapshots differ`);
+  }
+});
+
+test('one run emits exactly one ended event, even when stepped past the finish', () => {
+  const state = createRun(271828);
+  const all = [];
+  for (const env of state.schedule) {
+    aimAt(state, env.color);
+    all.push(...stepSim(state, env.arriveAt - state.elapsed));
+  }
+  while (!state.ended) all.push(...stepSim(state, 1));
+  all.push(...stepSim(state, 5), ...stepSim(state, 5));
+  const ended = all.filter((e) => e.type === 'ended');
+  assert.equal(ended.length, 1);
+  assert.equal(ended[0].reason, 'time');
+  assert.equal(ended[0].elapsed, ROUND_SECONDS);
+  assert.equal(state.ended, true);
+  assert.equal(stepSim(state, 1).length, 0);
+});

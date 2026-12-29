@@ -36,7 +36,7 @@ Verbs: **read** the seal, **rotate** the sorter, **deliver** the envelope, **pro
 
 - **Win the shift:** survive to 90 seconds. Score, best streak and rainbow sorts are shown on the result card; a new best is celebrated.
 - **Lose early:** crack all 3 seals before time runs out. The result card explains why the shift ended.
-- The best score is the long-term goal; a perfect run of 45+ envelopes with Rainbow active from the fifth envelope to the end is the mastery ceiling.
+- The best score is the long-term goal; a perfect run with every envelope sorted with Rainbow active from the fifth envelope to the end is the mastery ceiling.
 
 ## Art style
 
@@ -67,4 +67,4 @@ Silent by design for v1: **no music** and no sound assets. All feedback is visua
 
 ## Open questions
 
-None blocking v1. Deferred ideas live in `docs/backlog.md`.
+The first playable draft is ready for a human playtest.

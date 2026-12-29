@@ -30,6 +30,8 @@ export function formatClock(remaining) {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
-export function formatSecondsShort(remaining) {
-  return `${remainingWholeSeconds(remaining)}s`;
+/** Short seconds value with a locale-aware unit ("42s" / "42 с"). */
+export function formatSecondsShort(remaining, locale = 'en') {
+  const n = remainingWholeSeconds(remaining);
+  return locale === 'ru' ? `${n} с` : `${n}s`;
 }

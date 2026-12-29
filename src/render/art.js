@@ -291,10 +291,10 @@ export function ensurePill(scene, variant, w, h, forceKey = null) {
 }
 
 /**
- * Add a fully drawn button (shadow + pill + label) to `parent`.
+ * Add a fully drawn button (shadow + pill + label) to the scene (or `opts.container`).
  * Returns the container (positioned at the rect centre) for hover/press feedback.
  */
-export function addButton(scene, parent, rect, variant, label, opts = {}) {
+export function addButton(scene, rect, variant, label, opts = {}) {
   const { mapKey = null, fontSize = null, container = null } = opts;
   const { x, y, w, h } = rect;
   const cx = x + w / 2;
@@ -323,13 +323,11 @@ export function addButton(scene, parent, rect, variant, label, opts = {}) {
   return root;
 }
 
-const shadowCache = new Set();
-
 export function ensureShadow(scene, w, h) {
   const ww = Math.max(8, Math.round(w));
   const hh = Math.max(8, Math.round(h));
   const key = `pp-shadow-${ww}x${hh}`;
-  if (shadowCache.has(key) || scene.textures.exists(key)) return key;
+  if (scene.textures.exists(key)) return key;
   const cw = ww * 2;
   const ch = hh * 2;
   const tex = scene.textures.createCanvas(key, cw, ch);
@@ -344,7 +342,6 @@ export function ensureShadow(scene, w, h) {
   ctx.fill();
   ctx.restore();
   tex.refresh();
-  shadowCache.add(key);
   return key;
 }
 
@@ -488,6 +485,7 @@ export function buildDisc(scene, parent, geo, opts = {}) {
       g.fillCircle(Math.cos(a) * orbitR, Math.sin(a) * orbitR, 1.3);
     }
   }
+  const seals = [];
   // plate
   g.fillStyle(0x1b0d3a, 0.95);
   g.fillCircle(0, 0, r + 3.5);
@@ -512,7 +510,10 @@ export function buildDisc(scene, parent, geo, opts = {}) {
     g.fillCircle(lx - lobeR * 0.14, ly - lobeR * 0.22, lobeR * 0.68);
     g.lineStyle(2, 0x1b0c36, 0.5);
     g.strokeCircle(lx, ly, lobeR - 1.2);
-    drawSymbol(g, SYMBOL_BY_COLOR[color], lx, ly + lobeR * 0.03, lobeR * 0.4, 0xfffaf0, 0.97);
+    const seal = scene.add.graphics().setPosition(lx, ly);
+    drawSymbol(seal, SYMBOL_BY_COLOR[color], 0, lobeR * 0.03, lobeR * 0.46, c.dark, 1);
+    spin.add(seal);
+    seals.push(seal);
   }
 
   // centre hub with prism mark
@@ -524,9 +525,18 @@ export function buildDisc(scene, parent, geo, opts = {}) {
   g.strokeCircle(0, 0, r * 0.24);
   drawSymbol(g, 'prism', 0, r * 0.005, r * 0.16, UI.cream, 0.95);
 
-  spin.setAngle(-(initialRot * 120));
+  // Phaser wraps container angles at ±180°. Keep a continuous tween angle
+  // so a late tap never replays every previous revolution of the shift.
+  const turn = {
+    degrees: -initialRot * 120,
+    apply() {
+      spin.setAngle(this.degrees);
+      for (const seal of seals) seal.setAngle(-this.degrees);
+    },
+  };
+  turn.apply();
   if (parent) parent.add(root);
-  return { root, spin };
+  return { root, turn };
 }
 
 // ---------------------------------------------------------------------------
@@ -576,7 +586,7 @@ export function buildMailbox(scene, parent, box) {
   g.fillCircle(0, my, mr);
   g.lineStyle(2, c.base, 0.9);
   g.strokeCircle(0, my, mr);
-  drawSymbol(g, SYMBOL_BY_COLOR[color], 0, my + mr * 0.04, mr * 0.58, c.ink, 1);
+  drawSymbol(g, SYMBOL_BY_COLOR[color], 0, my + mr * 0.04, mr * 0.58, c.dark, 1);
   // tiny airmail stripe near the bottom
   const stripeY = h - 24;
   for (let i = 0; i < 6; i++) {
@@ -637,7 +647,7 @@ export function drawEnvelopeBody(g, w, h, color) {
   g.fillCircle(0, hh * 0.16, sr);
   g.lineStyle(1.4, c.bright, 0.7);
   g.strokeCircle(0, hh * 0.16, sr - 1);
-  drawSymbol(g, SYMBOL_BY_COLOR[color], 0, hh * 0.16 + sr * 0.04, sr * 0.58, c.ink, 1);
+  drawSymbol(g, SYMBOL_BY_COLOR[color], 0, hh * 0.16 + sr * 0.04, sr * 0.58, c.dark, 1);
   // outer outline
   g.lineStyle(1.8, 0x28123f, 0.55);
   g.strokeRoundedRect(-hw, -hh, w, h, 7);

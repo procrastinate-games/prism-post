@@ -101,9 +101,26 @@ test('composed accessibility result sentences read naturally in both languages',
       score,
     });
   assert.equal(build('en', 12, 1, 10, '1,600'), '12 envelopes sorted, 1 mistake, best streak 10, score 1,600.');
-  assert.equal(build('ru', 12, 1, 10, '1 600'), '12 конвертов разобрано, 1 ошибка, лучшая серия 10, счёт 1 600.');
-  assert.equal(build('ru', 2, 3, 1, '100'), '2 конверта разобрано, 3 ошибки, лучшая серия 1, счёт 100.');
-  assert.equal(build('ru', 21, 22, 4, '900'), '21 конверт разобрано, 22 ошибки, лучшая серия 4, счёт 900.');
+  assert.equal(build('ru', 12, 1, 10, '1 600'), 'Разобрано: 12 конвертов, 1 ошибка, лучшая серия 10, счёт 1 600.');
+  assert.equal(build('ru', 2, 3, 1, '100'), 'Разобрано: 2 конверта, 3 ошибки, лучшая серия 1, счёт 100.');
+  assert.equal(build('ru', 21, 22, 4, '900'), 'Разобрано: 21 конверт, 22 ошибки, лучшая серия 4, счёт 900.');
+  // Singular agreement after 21 and zero mistakes must both read naturally.
+  assert.equal(build('ru', 1, 0, 1, '100'), 'Разобрано: 1 конверт, 0 ошибок, лучшая серия 1, счёт 100.');
+  assert.equal(build('ru', 21, 21, 8, '2 500'), 'Разобрано: 21 конверт, 21 ошибка, лучшая серия 8, счёт 2 500.');
+  assert.equal(translatePlural('ru', 'envelopeCount', 21), '21 конверт');
+  assert.equal(translatePlural('ru', 'mistakeCount', 21), '21 ошибка');
+});
+
+test('Russian catalog localizes the Space key and uses one consistent formal address', () => {
+  for (const [key, value] of Object.entries(ru)) {
+    assert.equal(/\bSpace\b/.test(value), false, `ru.${key} still mentions the English key name: ${value}`);
+  }
+  assert.ok(ru['menu.how2'].includes('Пробел'));
+  assert.ok(ru['hud.tutorial'].includes('Пробел'));
+  assert.ok(ru['result.spaceHint'].includes('Пробел'));
+  assert.ok(ru['menu.how1'].startsWith('Посмотрите'));
+  assert.ok(ru['menu.how2'].startsWith('Нажимайте'));
+  assert.ok(ru['menu.how3'].startsWith('Сделайте'));
 });
 
 test('active locale state switches without side effects and normalizes bad input', () => {

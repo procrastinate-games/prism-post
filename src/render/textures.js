@@ -9,6 +9,9 @@ export function createTextures(scene) {
   makeSpark(scene);
   makeDot(scene);
   makeGrain(scene);
+  makeBackdrop(scene);
+  makeVignette(scene);
+  makeConfetti(scene);
   makePostcard(scene, 'pp-postcard-pink', {
     tint: '#ff7fb0',
     tapeA: '#ffcf5c',
@@ -373,5 +376,56 @@ function makePostcard(scene, key, style) {
     // washi tape corners
     drawTape(ctx, 74, 46, 104, 28, style.tapeA, -0.42);
     drawTape(ctx, W - 70, H - 48, 98, 26, style.tapeB, -0.38);
+  });
+}
+
+
+function makeBackdrop(scene) {
+  canvasTex(scene, 'pp-bg', 512, 512, (ctx, w, h) => {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#221046');
+    g.addColorStop(0.45, '#180b36');
+    g.addColorStop(1, '#0c0520');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    const radial = ctx.createRadialGradient(w * 0.5, h * 0.32, 10, w * 0.5, h * 0.36, w * 0.75);
+    radial.addColorStop(0, 'rgba(112, 66, 190, 0.55)');
+    radial.addColorStop(0.5, 'rgba(66, 34, 128, 0.28)');
+    radial.addColorStop(1, 'rgba(12, 5, 32, 0)');
+    ctx.fillStyle = radial;
+    ctx.fillRect(0, 0, w, h);
+  });
+}
+
+function makeVignette(scene) {
+  canvasTex(scene, 'pp-vignette', 512, 512, (ctx, w, h) => {
+    const g = ctx.createRadialGradient(w / 2, h / 2, h * 0.25, w / 2, h / 2, w * 0.72);
+    g.addColorStop(0, 'rgba(5, 2, 16, 0)');
+    g.addColorStop(0.72, 'rgba(5, 2, 16, 0.22)');
+    g.addColorStop(1, 'rgba(4, 1, 13, 0.72)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  });
+}
+
+function makeConfetti(scene) {
+  canvasTex(scene, 'pp-confetti', 20, 12, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    const r = 3;
+    ctx.moveTo(r, 0);
+    ctx.lineTo(w - r, 0);
+    ctx.quadraticCurveTo(w, 0, w, r);
+    ctx.lineTo(w, h - r);
+    ctx.quadraticCurveTo(w, h, w - r, h);
+    ctx.lineTo(r, h);
+    ctx.quadraticCurveTo(0, h, 0, h - r);
+    ctx.lineTo(0, r);
+    ctx.quadraticCurveTo(0, 0, r, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    ctx.fillRect(3, 2, w - 6, 2);
   });
 }

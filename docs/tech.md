@@ -43,13 +43,14 @@ src/game/format.js         locale-aware number/time formatting
 src/i18n/{index,en,ru}.js  catalogs, interpolation, plural rules, locale state
 src/render/layout.js       pure responsive layout for portrait/landscape stages
 src/render/textures.js     procedural canvas textures (glows, grain, postcards)
-src/render/draw.js         shared vector drawing helpers (neon strokes, icons)
+src/render/art.js          symbols, wheel, envelopes and mailboxes
+src/render/draw.js         night sky, city and paper backdrop
 src/render/scene.js        single Phaser scene: background, machine, HUD, overlays, FX
 src/ui/domOverlay.js       accessible DOM buttons + globe language popover
 scripts/browser-smoke.mjs  headless Chrome (CDP) end-to-end checks + screenshots
 scripts/make-cover.mjs     renders public/cover.webp from the running game
 tests/unit/*.test.mjs      node:test unit suites
-docs/                      gameplan, tech, ADRs, milestones, STATE, QA, backlog
+docs/                      gameplan, tech, ADRs, milestone and verification notes
 ```
 
 ## Conventions

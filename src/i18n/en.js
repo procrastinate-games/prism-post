@@ -5,9 +5,9 @@ export default {
 
   'menu.tagline': 'Sort the midnight mail.',
   'menu.howTitle': 'How to play',
-  'menu.how1': 'Read the seal: heart, star or moon.',
+  'menu.how1': 'Match the top symbol to the seal on the envelope.',
   'menu.how2': 'Tap, click or press Space to rotate the sorter.',
-  'menu.how3': 'Make 5 clean sorts in a row to switch on Rainbow ×2.',
+  'menu.how3': 'Match 5 in a row for double points.',
   'menu.play': 'Start sorting',
   'menu.spaceHint': 'or press Space',
   'menu.best': 'Best',
@@ -84,4 +84,6 @@ export default {
   'sr.milestone': 'Rainbow streak {streak}!',
   'sr.result': '{envelopes} sorted, {mistakes}, best streak {bestStreak}, score {score}.',
   'sr.newBest': 'New best score!',
+
+  'error.boot': 'Prism Post could not start. Please reload the page.',
 };

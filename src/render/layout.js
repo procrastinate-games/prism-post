@@ -62,7 +62,7 @@ export function computeLayout(cssW, cssH, rawDpr = 1) {
 }
 
 function buildMailboxes(layout, boxW, boxH, gap, boxBottom) {
-  const { cx, lw, lh } = layout;
+  const { cx, lh } = layout;
   const total = boxW * 3 + gap * 2;
   const left = cx - total / 2;
   const top = boxBottom - boxH;
@@ -107,21 +107,24 @@ function buildPortraitLayout(L) {
     orbitR: r + 10,
   };
   L.bgPostcards = [
-    { key: 'pp-postcard-pink', x: 56, y: 244, w: 88, h: 58, rot: -8, alpha: 0.92 },
-    { key: 'pp-postcard-teal', x: lw - 56, y: 276, w: 88, h: 58, rot: 7, alpha: 0.92 },
+    { key: 'pp-postcard-pink', x: 54, y: 236, w: 88, h: 58, rot: -8, alpha: 0.92 },
+    { key: 'pp-postcard-teal', x: lw - 54, y: 276, w: 88, h: 58, rot: 7, alpha: 0.92 },
   ];
 
+  // Top row: score block (label + value), timer, pause. Second row: best line
+  // on the left, then streak | tier | seals pills. Row 2 ends at y=104,
+  // leaving a clear gap before the lane starts at y=118.
   L.hud = {
-    score: { x: 18, y: 8, labelSize: 10.5, valueSize: 31 },
-    best: { x: 18, y: 58, size: 11 },
-    timer: { x: cx - 43, y: 10, w: 86, h: 34 },
-    pause: { x: lw - 16 - 46, y: 10, w: 46, h: 46 },
-    streak: { x: 16, y: 62, h: 28, maxW: 108, align: 'left' },
-    tier: { x: cx, y: 62, h: 28, maxW: 104, align: 'center' },
-    seals: { x: lw - 16 - 76, y: 64, size: 22, gap: 5, vertical: false },
+    score: { x: 18, labelY: 11, valueY: 36, labelSize: 10.5, valueSize: 29 },
+    best: { x: 18, y: 61, size: 10.5 },
+    timer: { x: cx - 43, y: 9, w: 86, h: 34 },
+    pause: { x: lw - 16 - 46, y: 8, w: 46, h: 46 },
+    streak: { x: 16, y: 76, h: 28, maxW: 108, align: 'left' },
+    tier: { x: cx, y: 76, h: 28, maxW: 104, align: 'center' },
+    seals: { x: lw - 16 - 76, y: 90, size: 22, gap: 5 },
   };
   L.hint = { x: cx, y: L.disc.y + L.disc.r + 31, originX: 0.5 };
-  L.banner = { x: cx, y: L.hint.y + 2, maxW: lw - 32, size: 16 };
+  L.banner = { x: cx, y: L.disc.y + L.disc.r + 17, maxW: lw - 32, size: 16 };
   L.padding = 16;
 }
 
@@ -147,24 +150,26 @@ function buildLandscapeLayout(L) {
     r,
     lobeOffset,
     lobeR,
-    orbitR: r + 9,
+    orbitR: r + 8,
   };
   L.bgPostcards = [
-    { key: 'pp-postcard-amber', x: 76, y: lh - 66, w: 106, h: 70, rot: -7, alpha: 0.95 },
-    { key: 'pp-postcard-pink', x: lw - 78, y: lh - 62, w: 106, h: 70, rot: 6, alpha: 0.95 },
+    { key: 'pp-postcard-amber', x: 52, y: lh - 37, w: 88, h: 52, rot: -7, alpha: 0.95 },
+    { key: 'pp-postcard-pink', x: lw - 50, y: lh - 37, w: 88, h: 52, rot: 6, alpha: 0.95 },
   ];
 
+  // Left column keeps score, best, streak and tier separated vertically;
+  // the timer and pause button sit on the top row, seals on the right.
   L.hud = {
-    score: { x: 18, y: 10, labelSize: 10, valueSize: 30 },
-    best: { x: 18, y: 140, size: 11 },
+    score: { x: 18, labelY: 11, valueY: 36, labelSize: 10, valueSize: 29 },
+    best: { x: 18, y: 62, size: 10.5 },
     timer: { x: cx - 43, y: 10, w: 86, h: 34 },
     pause: { x: lw - 16 - 46, y: 12, w: 46, h: 46 },
-    streak: { x: 16, y: 66, h: 28, maxW: 146, align: 'left' },
-    tier: { x: 16, y: 102, h: 28, maxW: 146, align: 'left' },
-    seals: { x: lw - 18 - 76, y: 70, size: 22, gap: 5, vertical: false },
+    streak: { x: 18, y: 72, h: 28, maxW: 146, align: 'left' },
+    tier: { x: 18, y: 106, h: 28, maxW: 146, align: 'left' },
+    seals: { x: lw - 18 - 76, y: 110, size: 22, gap: 5 },
   };
   L.hint = { x: L.disc.x + L.disc.r + 24, y: L.disc.y - 22, originX: 0 };
-  L.banner = { x: lw - 92, y: 132, maxW: 164, size: 14 };
+  L.banner = { x: lw - 92, y: 142, maxW: 164, size: 14 };
   L.padding = 16;
 }
 
@@ -174,8 +179,8 @@ function buildMenuLayout(L) {
   if (L.mode === 'portrait') {
     const tp = clamp((lh - 640) * 0.3, 0, 60);
     const cardW = Math.min(lw - 28, 344);
-    const cardH = 180;
-    const card = { x: cx - cardW / 2, y: 344 + tp, w: cardW, h: cardH, rotDeg: -1.1 };
+    const cardH = 176;
+    const card = { x: cx - cardW / 2, y: 348 + tp, w: cardW, h: cardH, rotDeg: -1.1 };
     const play = { x: cx - 140, y: card.y + cardH + 12, w: 280, h: 54 };
     return {
       tp,
@@ -183,9 +188,9 @@ function buildMenuLayout(L) {
       bestTag: { x: 16, y: 14, h: 30 },
       title1: { x: cx, y: 86 + tp, size: 62 },
       title2: { x: cx, y: 148 + tp, size: 44, spacing: 9 },
-      tagline: { x: cx, y: 192 + tp, size: 15.5, maxW: lw - 40 },
-      chips: { x: cx, y: 218 + tp, h: 24 },
-      mascot: { x: cx, y: 286 + tp, r: 39, orbitR: 52 },
+      tagline: { x: cx, y: 190 + tp, size: 15.5, maxW: lw - 40 },
+      chips: { x: cx, y: 214 + tp, h: 24 },
+      mascot: { x: cx, y: 288 + tp, r: 38, orbitR: 46 },
       card,
       play,
       hint: { x: cx, y: play.y + play.h + 15, size: 12.5 },
@@ -195,20 +200,20 @@ function buildMenuLayout(L) {
   const tp = clamp((lh - 360) * 0.3, 0, 44);
   const lx = cx - 150;
   const rx = cx + 140;
-  const card = { x: rx - 142, y: 60 + tp, w: 284, h: 180, rotDeg: 1.0 };
-  const play = { x: rx - 125, y: card.y + card.h + 12, w: 250, h: 52 };
+  const card = { x: rx - 142, y: 54 + tp, w: 284, h: 176, rotDeg: 1.0 };
+  const play = { x: rx - 125, y: card.y + card.h + 10, w: 250, h: 52 };
   return {
     tp,
     globe,
     bestTag: { x: 16, y: 14, h: 30 },
-    title1: { x: lx, y: 82 + tp, size: 54 },
-    title2: { x: lx, y: 128 + tp, size: 38, spacing: 8 },
-    tagline: { x: lx, y: 157 + tp, size: 13.5, maxW: 290 },
-    chips: { x: lx, y: 181 + tp, h: 22 },
-    mascot: { x: lx, y: 266 + tp, r: 38, orbitR: 50 },
+    title1: { x: lx, y: 80 + tp, size: 54 },
+    title2: { x: lx, y: 126 + tp, size: 38, spacing: 8 },
+    tagline: { x: lx, y: 163 + tp, size: 13.5, maxW: 290 },
+    chips: { x: lx, y: 185 + tp, h: 22 },
+    mascot: { x: lx, y: 262 + tp, r: 36, orbitR: 44 },
     card,
     play,
-    hint: { x: rx, y: play.y + play.h + 15, size: 12.5 },
+    hint: { x: rx, y: play.y + play.h + 13, size: 12.5 },
     version: { x: 14, y: lh - 7 },
   };
 }
@@ -279,24 +284,24 @@ function buildResultLayout(L) {
     const inner = cardW - 40;
     const tileGap = 8;
     const tileW = (inner - tileGap * 2) / 3;
-    const tileY = cardY + 206;
-    const tiles = [0, 1, 2].map((i) => ({ x: cardX + 20 + i * (tileW + tileGap), y: tileY, w: tileW, h: 64 }));
+    const tileY = cardY + 204;
+    const tiles = [0, 1, 2].map((i) => ({ x: cardX + 20 + i * (tileW + tileGap), y: tileY, w: tileW, h: 66 }));
     const bw = cardW - 56;
     const bx = cx - bw / 2;
     return {
       globe,
       card: { x: cardX, y: cardY, w: cardW, h: cardH },
-      title: { x: cx, y: cardY + 36, size: 30, maxW: cardW - 36 },
-      subtitle: { x: cx, y: cardY + 56, size: 13, maxW: cardW - 52 },
-      scoreLabel: { x: cx, y: cardY + 107, size: 10.5 },
-      scoreValue: { x: cx, y: cardY + 146, size: 52, maxW: cardW - 60 },
-      bestLine: { x: cx, y: cardY + 190, size: 14.5 },
+      title: { x: cx, y: cardY + 34, size: 28, maxW: cardW - 36 },
+      subtitle: { x: cx, y: cardY + 70, size: 12.5, maxW: cardW - 52, wrap: true },
+      scoreLabel: { x: cx, y: cardY + 108, size: 9.5 },
+      scoreValue: { x: cx, y: cardY + 140, size: 46, maxW: cardW - 60 },
+      bestLine: { x: cx, y: cardY + 174, size: 13.5, maxW: cardW - 56 },
       tiles,
       buttons: [
-        { id: 'playAgain', rect: { x: bx, y: cardY + 286, w: bw, h: 50 }, label: 'result.playAgain', aria: 'result.playAgainAria', variant: 'primary' },
+        { id: 'playAgain', rect: { x: bx, y: cardY + 288, w: bw, h: 50 }, label: 'result.playAgain', aria: 'result.playAgainAria', variant: 'primary' },
         { id: 'menu', rect: { x: bx, y: cardY + 348, w: bw, h: 44 }, label: 'result.menu', aria: 'result.menuAria', variant: 'secondary' },
       ],
-      hint: { x: cx, y: cardY + 407, size: 12 },
+      hint: { x: cx, y: cardY + 408, size: 12 },
       layout: 'stack',
     };
   }
@@ -307,27 +312,27 @@ function buildResultLayout(L) {
   const inner = cardW - 48;
   const tileGap = 8;
   const tileW = (inner - tileGap * 2) / 3;
-  const tileY = cardY + 164;
-  const tiles = [0, 1, 2].map((i) => ({ x: cardX + 24 + i * (tileW + tileGap), y: tileY, w: tileW, h: 60 }));
+  const tileY = cardY + 148;
+  const tiles = [0, 1, 2].map((i) => ({ x: cardX + 24 + i * (tileW + tileGap), y: tileY, w: tileW, h: 58 }));
   const bw = [224, 136];
   const gap = 12;
   const total = bw[0] + bw[1] + gap;
   const bx = cardX + (cardW - total) / 2;
-  const by = cardY + 238;
+  const by = cardY + 220;
   return {
     globe,
     card: { x: cardX, y: cardY, w: cardW, h: cardH },
-    title: { x: cx, y: cardY + 24, size: 27, maxW: cardW - 44 },
-    subtitle: { x: cx, y: cardY + 44, size: 12.5, maxW: cardW - 60 },
-    scoreLabel: { x: cx, y: cardY + 83, size: 10 },
-    scoreValue: { x: cx, y: cardY + 112, size: 42, maxW: cardW - 80 },
-    bestLine: { x: cx, y: cardY + 148, size: 13.5 },
+    title: { x: cx, y: cardY + 26, size: 25, maxW: cardW - 44 },
+    subtitle: { x: cx, y: cardY + 48, size: 11.5, maxW: cardW - 60, wrap: true },
+    scoreLabel: { x: cx, y: cardY + 72, size: 9 },
+    scoreValue: { x: cx, y: cardY + 99, size: 40, maxW: cardW - 80 },
+    bestLine: { x: cx, y: cardY + 130, size: 13, maxW: cardW - 70 },
     tiles,
     buttons: [
-      { id: 'playAgain', rect: { x: bx, y: by, w: bw[0], h: 48 }, label: 'result.playAgain', aria: 'result.playAgainAria', variant: 'primary' },
-      { id: 'menu', rect: { x: bx + bw[0] + gap, y: by, w: bw[1], h: 48 }, label: 'result.menu', aria: 'result.menuAria', variant: 'secondary' },
+      { id: 'playAgain', rect: { x: bx, y: by, w: bw[0], h: 46 }, label: 'result.playAgain', aria: 'result.playAgainAria', variant: 'primary' },
+      { id: 'menu', rect: { x: bx + bw[0] + gap, y: by, w: bw[1], h: 46 }, label: 'result.menu', aria: 'result.menuAria', variant: 'secondary' },
     ],
-    hint: { x: cx, y: cardY + 302, size: 12 },
+    hint: { x: cx, y: cardY + 286, size: 12 },
     layout: 'row',
   };
 }

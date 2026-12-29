@@ -223,34 +223,51 @@ export function stepSim(state, dt) {
   const schedule = state.schedule;
   const n = schedule.length;
 
-  for (let guard = 0; guard < 2000; guard++) {
-    const nextEnv = state.nextResolveIdx < n ? schedule[state.nextResolveIdx] : null;
-    const stopAt = Math.min(target, ROUND_SECONDS, nextEnv ? nextEnv.arriveAt : Infinity);
-    if (stopAt > state.elapsed + EPS) state.elapsed = stopAt;
+  for (let guard = 0; guard < 4000; guard++) {
+    if (state.ended) break;
 
-    // Spawn every envelope whose approach has begun.
-    while (state.nextSpawnIdx < n) {
+    // Process everything that is due at the current instant first: spawns
+    // (with their tier change) before any envelope that resolves right now.
+    let progressed = false;
+    while (state.nextSpawnIdx < n && schedule[state.nextSpawnIdx].spawnAt <= state.elapsed + EPS) {
       const env = schedule[state.nextSpawnIdx];
-      if (env.spawnAt > state.elapsed + EPS) break;
       state.nextSpawnIdx += 1;
+      // Snap to the scheduled instant so small fixed steps (which can land a
+      // few ulps early) still emit the exact same timestamps as one big step.
+      if (env.spawnAt > state.elapsed) state.elapsed = env.spawnAt;
       emitSpawn(state, env);
+      progressed = true;
     }
 
-    // Resolve every envelope that has reached the intake bay.
     while (state.nextResolveIdx < n && schedule[state.nextResolveIdx].arriveAt <= state.elapsed + EPS) {
       const env = schedule[state.nextResolveIdx];
       state.nextResolveIdx += 1;
+      if (env.arriveAt > state.elapsed) state.elapsed = env.arriveAt;
       resolveEnvelope(state, env);
+      progressed = true;
       if (state.ended) break;
     }
-
     if (state.ended) break;
+
     if (state.elapsed >= ROUND_SECONDS - EPS) {
       state.elapsed = ROUND_SECONDS;
       endRun(state, 'time');
       break;
     }
     if (state.elapsed >= target - EPS) break;
+
+    // Jump to the next interesting moment (spawn, arrival or the step end)
+    // so event timestamps are exact regardless of the step size.
+    const nextSpawn = state.nextSpawnIdx < n ? schedule[state.nextSpawnIdx].spawnAt : Infinity;
+    const nextArrival = state.nextResolveIdx < n ? schedule[state.nextResolveIdx].arriveAt : Infinity;
+    const stopAt = Math.min(target, ROUND_SECONDS, nextSpawn, nextArrival);
+    if (stopAt > state.elapsed + EPS) {
+      state.elapsed = stopAt;
+    } else if (!progressed) {
+      // No time left to advance and nothing due: guard against a stall.
+      if (target > state.elapsed + EPS) state.elapsed = Math.min(target, ROUND_SECONDS);
+      break;
+    }
   }
 
   return state.events;
