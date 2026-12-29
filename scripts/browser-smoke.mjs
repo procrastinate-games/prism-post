@@ -382,6 +382,13 @@ async function main() {
       check('popover stays inside the viewport', pop.rect.x >= 0 && pop.rect.y >= 0 && pop.rect.x + pop.rect.w <= 960 && pop.rect.y + pop.rect.h <= 600, pop.rect);
       await shot('desktop-960x600-menu-langpopover');
 
+      // Escape and keyboard selection restore focus to the language control.
+      await pressEscape(client);
+      await pressSpace(client);
+      await pressSpace(client);
+      check('keyboard selection returns focus to the globe', await client.evaluate(
+        "document.activeElement.id === 'pp-globe' && !window.__prismPost.isLangOpen()"));
+      await pressSpace(client);
       // Click "Русский" with real mouse coordinates.
       const ruOpt = pop.opts.find((o) => o.loc === 'ru');
       await clickAt(client, ruOpt.x + ruOpt.w / 2, ruOpt.y + ruOpt.h / 2);
@@ -417,8 +424,6 @@ async function main() {
     section('Keyboard / mouse / touch rotation and pause controls');
     // -----------------------------------------------------------------------
     await client.evaluate(`window.__prismPost.setManual(true)`);
-    // Focus the body so Space is not consumed by the globe button.
-    await client.evaluate(`document.activeElement && document.activeElement.blur()`);
     await pressSpace(client);
     await sleep(200);
     let startRot0 = 0;
@@ -615,6 +620,7 @@ async function main() {
       // The result is delayed for the final FX, then revealed by flushReveal.
       const pending = await client.evaluate(`(() => { const pp = window.__prismPost; return { state: pp.getState(), overlay: pp.getOverlay(), vis: pp.getVisuals(), storedBest: localStorage.getItem('pg:prism-post:best') }; })()`);
       check('app enters result-pending immediately with no controls', pending.state.mode === 'result' && pending.state.pendingReveal === true && pending.state.revealed === false && pending.overlay.buttons.length === 0 && pending.overlay.globe === null, { mode: pending.state.mode, pendingReveal: pending.state.pendingReveal, buttons: pending.overlay.buttons });
+      check('timer reaches zero before revealing the result', pending.vis.displayedTime === '0:00', pending.vis);
       check('best score is persisted as soon as the run ends', pending.storedBest && JSON.parse(pending.storedBest).score === 7200 && JSON.parse(pending.storedBest).bestStreak === 38, pending.storedBest);
       const flushed = await client.evaluate(`window.__prismPost.flushReveal()`);
       await sleep(260);
@@ -734,6 +740,8 @@ async function main() {
           idle.snapshot.elapsed < 90,
         { snap: idle.snapshot, misses: missedSorts },
       );
+      const finalHud = await client.evaluate('window.__prismPost.getVisuals()');
+      check('last seal cracks and warning clears before the results', finalHud.displayedSeals === 0 && finalHud.warningBadgeAlpha === 0, finalHud);
       check('seal loss emits exactly one ended event (reason seals)', endedEvents.length === 1 && endedEvents[0].reason === 'seals' && approx(endedEvents[0].elapsed, idle.snapshot.elapsed, 1e-9) && endedEvents[0].seals === 0 && idle.stats.endedByRun[r1] === 1 && idle.stats.maxEndedPerBatch === 1, endedEvents);
       await client.evaluate(`window.__prismPost.flushReveal()`);
       await sleep(260);
@@ -900,7 +908,6 @@ async function main() {
       check('Russian help line uses formal address', /Сортируйте/.test(ruMenu.help), ruMenu.help);
 
       // Space starts a run from the Russian menu...
-      await client.evaluate(`document.activeElement && document.activeElement.blur()`);
       await pressSpace(client);
       await sleep(160);
       const spaceStarted = await client.evaluate(`(() => { const pp = window.__prismPost; const s = pp.getState(); return { mode: s.mode, runId: s.runId, locale: s.locale, elapsed: s.snapshot.elapsed, total: pp.getSchedule().length }; })()`);

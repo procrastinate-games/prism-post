@@ -83,7 +83,7 @@ export function createDomOverlay(rootEl, handlers = {}) {
       opt.dataset.label = '1';
       handlers.onLocale?.(loc);
       syncLocale();
-      closeLang(true);
+      closeLang(event.detail === 0);
     });
     optionEls[loc] = { opt, label };
     pop.appendChild(opt);
@@ -137,6 +137,11 @@ export function createDomOverlay(rootEl, handlers = {}) {
   function closeLang(returnFocus = false) {
     if (!state.langOpen) return;
     state.langOpen = false;
+    // Keep keyboard navigation on the globe. A pointer selection should
+    // leave Space available for the game, including on touch browsers.
+    if (!returnFocus && (document.activeElement === globe || pop.contains(document.activeElement))) {
+      document.activeElement.blur();
+    }
     pop.hidden = true;
     globe.setAttribute('aria-expanded', 'false');
     if (returnFocus && !globe.hidden) globe.focus({ preventScroll: true });
@@ -144,7 +149,7 @@ export function createDomOverlay(rootEl, handlers = {}) {
 
   globe.addEventListener('click', (event) => {
     event.stopPropagation();
-    if (state.langOpen) closeLang(true);
+    if (state.langOpen) closeLang(event.detail === 0);
     else openLang();
   });
 

@@ -200,7 +200,8 @@ function buildMenuLayout(L) {
   const tp = clamp((lh - 360) * 0.3, 0, 44);
   const lx = cx - 150;
   const rx = cx + 140;
-  const card = { x: rx - 142, y: 54 + tp, w: 284, h: 176, rotDeg: 1.0 };
+  const cardTop = Math.max(54 + tp, globe.y + Math.max(globe.h, 44 / L.s) + 10);
+  const card = { x: rx - 142, y: cardTop, w: 284, h: 176, rotDeg: 1.0 };
   const play = { x: rx - 125, y: card.y + card.h + 10, w: 250, h: 52 };
   return {
     tp,
@@ -223,7 +224,13 @@ function buildPauseLayout(L) {
   const globe = { x: lw - 16 - 68, y: 12, w: 68, h: 44 };
   if (L.mode === 'portrait') {
     const cardW = Math.min(lw - 40, 322);
-    const cardH = 340;
+    // A scaled pill still has a 44 CSS px hit area. Enlarge the artwork
+    // and its card together so even the invisible edges remain separate.
+    const minH = Math.ceil(44 / L.s);
+    const resumeH = Math.max(52, minH);
+    const restartH = Math.max(46, minH);
+    const menuH = Math.max(44, minH);
+    const cardH = 340 + (resumeH - 52) + (restartH - 46) + (menuH - 44);
     const cardX = cx - cardW / 2;
     const cardY = Math.round(lh / 2 - cardH / 2);
     const bx = cardX + 28;
@@ -235,11 +242,11 @@ function buildPauseLayout(L) {
       subtitle: { x: cx, y: cardY + 74, size: 14.5, maxW: cardW - 44 },
       status: { x: cx, y: cardY + 104, size: 13, maxW: cardW - 44 },
       buttons: [
-        { id: 'resume', rect: { x: bx, y: cardY + 126, w: bw, h: 52 }, label: 'pause.resume', aria: 'pause.resumeAria', variant: 'primary' },
-        { id: 'restart', rect: { x: bx, y: cardY + 188, w: bw, h: 46 }, label: 'pause.restart', aria: 'pause.restartAria', variant: 'secondary' },
-        { id: 'menu', rect: { x: bx, y: cardY + 242, w: bw, h: 44 }, label: 'pause.menu', aria: 'pause.menuAria', variant: 'ghost' },
+        { id: 'resume', rect: { x: bx, y: cardY + 126, w: bw, h: resumeH }, label: 'pause.resume', aria: 'pause.resumeAria', variant: 'primary' },
+        { id: 'restart', rect: { x: bx, y: cardY + 136 + resumeH, w: bw, h: restartH }, label: 'pause.restart', aria: 'pause.restartAria', variant: 'secondary' },
+        { id: 'menu', rect: { x: bx, y: cardY + 144 + resumeH + restartH, w: bw, h: menuH }, label: 'pause.menu', aria: 'pause.menuAria', variant: 'ghost' },
       ],
-      hint: { x: cx, y: cardY + 304, size: 12.5 },
+      hint: { x: cx, y: cardY + cardH - 36, size: 12.5 },
       layout: 'stack',
     };
   }
@@ -278,7 +285,10 @@ function buildResultLayout(L) {
   const globe = { x: lw - 16 - 68, y: 12, w: 68, h: 44 };
   if (L.mode === 'portrait') {
     const cardW = Math.min(lw - 28, 336);
-    const cardH = 430;
+    const minH = Math.ceil(44 / L.s);
+    const replayH = Math.max(50, minH);
+    const menuH = Math.max(44, minH);
+    const cardH = 430 + (replayH - 50) + (menuH - 44);
     const cardX = cx - cardW / 2;
     const cardY = Math.round(Math.max(8, lh / 2 - cardH / 2));
     const inner = cardW - 40;
@@ -298,10 +308,10 @@ function buildResultLayout(L) {
       bestLine: { x: cx, y: cardY + 174, size: 13.5, maxW: cardW - 56 },
       tiles,
       buttons: [
-        { id: 'playAgain', rect: { x: bx, y: cardY + 288, w: bw, h: 50 }, label: 'result.playAgain', aria: 'result.playAgainAria', variant: 'primary' },
-        { id: 'menu', rect: { x: bx, y: cardY + 348, w: bw, h: 44 }, label: 'result.menu', aria: 'result.menuAria', variant: 'secondary' },
+        { id: 'playAgain', rect: { x: bx, y: cardY + 288, w: bw, h: replayH }, label: 'result.playAgain', aria: 'result.playAgainAria', variant: 'primary' },
+        { id: 'menu', rect: { x: bx, y: cardY + 298 + replayH, w: bw, h: menuH }, label: 'result.menu', aria: 'result.menuAria', variant: 'secondary' },
       ],
-      hint: { x: cx, y: cardY + 408, size: 12 },
+      hint: { x: cx, y: cardY + cardH - 22, size: 12 },
       layout: 'stack',
     };
   }

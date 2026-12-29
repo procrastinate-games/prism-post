@@ -1,0 +1,22 @@
+{
+  "schema": "game-ai-usage/report@2",
+  "report_id": "35a4bc5e-4c8a-42ef-951e-5ec317a9d26a",
+  "repo": "procrastinate-games/prism-post",
+  "date": "2026-12-29",
+  "accuracy": "unknown",
+  "models": [
+    {
+      "provider": "google",
+      "model": "gemini-4-neon",
+      "price_tier": null,
+      "calls": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "reasoning_tokens": null,
+      "cache_read_tokens": null,
+      "cache_write_tokens": null,
+      "cache_write_5m_tokens": null,
+      "cache_write_1h_tokens": null
+    }
+  ]
+}

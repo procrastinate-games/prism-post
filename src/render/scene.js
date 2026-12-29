@@ -610,6 +610,7 @@ export class PrismScene extends Phaser.Scene {
     pg.fillRoundedRect(-7.5, -9, 5, 18, 2);
     pg.fillRoundedRect(2.5, -9, 5, 18, 2);
     pauseRoot.add(pg);
+    pauseRoot.setVisible(this.mode === 'playing');
     this.buttonVisuals.pause = pauseRoot;
 
     // Streak + tier pills
@@ -1085,6 +1086,14 @@ export class PrismScene extends Phaser.Scene {
       if (ev.type === 'rotate') this.animateRotate(ev);
       else if (ev.type === 'tierChanged') this.onTierChanged(ev);
       else if (ev.type === 'sorted') this.onSorted(ev);
+      else if (ev.type === 'ended') {
+        // The results card waits for the last delivery animation. Paint the
+        // final clock, seals and intake now, before normal updates stop.
+        const run = app.getRun();
+        this.syncEnvelopes(run);
+        this.updateLiveVisuals(run);
+        this.hudRefs.pauseRoot.setVisible(false);
+      }
     }
   }
 
@@ -1320,6 +1329,8 @@ export class PrismScene extends Phaser.Scene {
     const L = this.layout;
     return {
       mode: this.mode,
+      displayedSeals: this.lastHud.seals,
+      displayedTime: this.lastHud.clockStr,
       warningBadgeAlpha: this.warnBadge ? this.warnBadge.alpha : 0,
       bayGlowTint: this.bayGlow ? this.bayGlow.tintTopLeft : null,
       bayGlowAlpha: this.bayGlow ? this.bayGlow.alpha : 0,
