@@ -2,6 +2,14 @@
 
 Playable 0.1.0 draft for [pg-website 59](https://github.com/procrastinate-games/pg-website/issues/59) on `experiment/59-prism-post`. Template policy checked at `0f10bdc2cf1fc55cea4dfb803f6bc2d5cddc820d`. No release, no portal changes.
 
+## Latest playable draft · Night mail
+
+[Visual brief](milestones/02-midnight-post.md) and [paintings](../art/midnight-post/README.md). GPT prepared the design and original artwork through ImageGen. Flint 1.1 Free implemented the first visual pass. The parent corrected the backdrop dimensions, label contrast, seal placement and wheel pointer, refined the layout, polished the postboxes, added the courier to wide playfields and captured a new cover. No gameplay, controls, storage or translation changes.
+
+36 unit tests and 182 browser checks passed. The clean build matched the local preview byte for byte and Publisher v3 validated the draft. A separate deterministic Chrome comparison against ab1d64c matched 39 snapshots for seed 42, including all 38 arrivals and the 90-second finish with 7,200 points. Checks used simulated time for entire rounds and emulated mobile viewports. No physical phone, Safari, Firefox or human playtest yet. Rebuild ab1d64c to see the earlier look. No production release.
+
+## Original playable draft · ab1d64c
+
 DeepSeek V4.1 Flash Free connected the simulation to Phaser, menus and input, corrected spawn timing, revised the layout and translations, added unit and Chrome checks and wrote the cover capture script. Zen reached its free usage limit before handoff. The parent finished draft metadata, credits, instructions, cover capture, symbol contrast/orientation and the wheel tween.
 
 ## Verification

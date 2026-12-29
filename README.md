@@ -25,6 +25,6 @@ npm run preview -- --host 127.0.0.1 --port 5178 --strictPort
 
 ## Credits and release scope
 
-The wheel, mailboxes, envelopes and night sky are drawn in [the renderer](src/render/). The cover is a frame from this game. The build bundles [Phaser 3.90](public/licenses/phaser.txt) under MIT and [Nunito](public/licenses/nunito.txt) and [Pacifico](public/licenses/pacifico.txt) under SIL OFL 1.1. No remote fonts, trackers, music or backend.
+OpenAI ImageGen produced the [original owl and canal town paintings](art/midnight-post/README.md) for this game. The wheel, mailboxes and letters are drawn in [the renderer](src/render/). The cover is a frame from this game. The build bundles [Phaser 3.90](public/licenses/phaser.txt) under MIT and [Nunito](public/licenses/nunito.txt) and [Pacifico](public/licenses/pacifico.txt) under SIL OFL 1.1. No remote fonts, trackers, music or backend.
 
 The [manifest](public/game.json) stays in draft. Keep source, tests, internal notes and build private pending separate release approval. See [current checks](docs/STATE.md) and [rules](docs/gameplan.md).

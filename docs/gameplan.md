@@ -40,7 +40,7 @@ Verbs: **read** the seal, **rotate** the sorter, **deliver** the envelope, **pro
 
 ## Art style
 
-2D, portrait- and landscape-adaptive "paper-craft post office at night": tactile cream paper envelopes and postcards (folded flaps, airmail edging, wax seals, paper grain, soft drop shadows) layered over deep midnight indigo and plum gradients with **soft neon** rose, amber, teal and violet glows. All artwork is original and generated in code at runtime (Phaser Graphics + offscreen canvas textures); the only third-party assets are OFL-licensed bundled fonts (Nunito and Pacifico, both with Cyrillic). Each color always travels with a distinct symbol — heart (rose), star (amber), crescent moon (teal) — so color is never the only cue. Typography: rounded bold Nunito for UI, Pacifico script for the logo and postcard handwriting.
+The [night mail design](milestones/02-midnight-post.md) sets the wheel above a canal at midnight. A uniformed owl brings a letter to the post office. Painted rooftops and warm window lights frame the central lane. Folded paper, enamel and brass connect the machine to its setting. The incoming seal, wheel and destination always share both a color and a symbol. Keep the heart rose, the star amber and the crescent teal. All labels remain live localized text in the bundled Nunito and Pacifico fonts.
 
 ## Audio direction
 

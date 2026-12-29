@@ -48,6 +48,14 @@ export class PrismScene extends Phaser.Scene {
     this.mode = 'menu';
   }
 
+  // Load the finished artwork plates from the public folder (relative to
+  // the page URL). The courier plate is the illustrated owl for the menu.
+  preload() {
+    this.load.image('cityWide', './art/city-wide.webp');
+    this.load.image('cityTall', './art/city-tall.webp');
+    this.load.image('courier', './art/courier.webp');
+  }
+
   create() {
     createTextures(this);
     this.ready = true;
@@ -60,7 +68,7 @@ export class PrismScene extends Phaser.Scene {
 
   applyLayout(layout) {
     this.layout = layout;
-    setActiveTextResolution(clamp(layout.T, 1, 3));
+    setActiveTextResolution(clamp(layout.T, 2, 3));
     if (this.game.scale.width !== layout.backingW || this.game.scale.height !== layout.backingH) {
       this.scale.resize(layout.backingW, layout.backingH);
     }
@@ -98,7 +106,7 @@ export class PrismScene extends Phaser.Scene {
     this.lastHud = {};
     this.texts = [];
 
-    drawBackdrop(this, L);
+    this.city = drawBackdrop(this, L);
 
     if (this.mode === 'menu') this.buildMenu();
     else if (this.mode === 'playing') this.buildGameplay();
@@ -166,7 +174,7 @@ export class PrismScene extends Phaser.Scene {
       const img = this.add
         .image(x + rnd(-8, 8), y + rnd(-5, 5), 'pp-confetti')
         .setTint(cssToHex(css))
-        .setScale(rnd(0.5, 0.95))
+        .setScale(rnd(0.24, 0.57))
         .setAngle(rnd(0, 360));
       this.particles.push({
         img,
@@ -218,37 +226,21 @@ export class PrismScene extends Phaser.Scene {
     const best = app.getBest();
     const loc = app.getLocale();
 
-    // soft halo behind the wordmark
-    this.add
-      .image(M.title1.x, M.title1.y + 8, 'pp-glow')
-      .setDisplaySize(260, 150)
-      .setTint(UI.rose)
-      .setAlpha(0.34)
-      .setBlendMode(Phaser.BlendModes.ADD);
-
-    this.addTextRef(
-      txt(this, M.title1.x, M.title1.y, t('brand.prism'), {
-        family: 'display',
-        size: M.title1.size,
-        color: '#ffe1ea',
-        shadow: { x: 0, y: 4, color: '#ff4f95', blur: 14 },
-      }),
-    );
-    this.addTextRef(
-      txt(this, M.title2.x, M.title2.y, t('brand.post'), {
-        family: 'display',
-        size: M.title2.size,
-        color: '#fff6e6',
-        letterSpacing: M.title2.spacing,
-        shadow: { x: 0, y: 3, color: '#7a3cff', blur: 10 },
-      }),
-    );
+    const word = (key, color) => this.addTextRef(txt(this, 0, M.title.y, t(key), {
+      family: 'display', size: M.title.size, color, originX: 0,
+      stroke: '#0a192d', strokeThickness: 3,
+      shadow: { y: 3, color: '#061326', blur: 1 },
+    }));
+    const first = word('brand.prism', '#FFE5A1');
+    const second = word('brand.post', UI.ivoryCss);
+    first.x = M.title.x - (first.width + second.width + 10) / 2;
+    second.x = first.x + first.width + 10;
 
     const tagline = this.addTextRef(
       txt(this, M.tagline.x, M.tagline.y, t('menu.tagline'), {
         size: M.tagline.size,
         weight: 800,
-        color: '#ffe9f3',
+        color: UI.ivoryCss, stroke: UI.inkCss, strokeThickness: 3,
       }),
     );
     fitText(tagline, M.tagline.maxW, M.tagline.size, 11);
@@ -270,7 +262,7 @@ export class PrismScene extends Phaser.Scene {
     for (let i = 0; i < 2; i++) {
       const w = chipW[i];
       const h = M.chips.h;
-      chipG.fillStyle(0x1b0d3a, 0.78);
+      chipG.fillStyle(0x0F1E36, 0.78);
       chipG.fillRoundedRect(cx0, M.chips.y, w, h, h / 2);
       chipG.lineStyle(1.4, chipColors[i], 0.6);
       chipG.strokeRoundedRect(cx0, M.chips.y, w, h, h / 2);
@@ -284,24 +276,18 @@ export class PrismScene extends Phaser.Scene {
       cx0 += w + chipGap;
     }
 
-    // Mascot prism sorter (idle float + gentle breathing halo)
-    const mascotGeo = {
-      x: M.mascot.x,
-      y: M.mascot.y,
-      r: M.mascot.r,
-      lobeOffset: M.mascot.r * 0.56,
-      lobeR: M.mascot.r - M.mascot.r * 0.56,
-      orbitR: M.mascot.orbitR,
-    };
-    const mascot = buildDisc(this, null, mascotGeo, { initialRot: 1, glow: true, orbit: true });
-    mascot.root.setScale(1);
-    this.tweens.add({ targets: mascot.root, y: M.mascot.y - 5, duration: 1700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    mascot.root.setAngle(0);
-    this.tweens.add({ targets: mascot.turn, degrees: '+=360', onUpdate: () => mascot.turn.apply(), duration: 22000, repeat: -1, ease: 'Linear' });
+    const owl = M.owl;
+    const courier = this.add.image(owl.x, owl.y + owl.h / 2, 'courier').setDisplaySize(owl.h, owl.h);
+    this.tweens.add({ targets: courier, x: { from: owl.x - 26, to: owl.x },
+      duration: 370, ease: 'Cubic.easeOut' });
+    this.tweens.add({ targets: courier, y: courier.y - 5, duration: 1600,
+      yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
     // How-to postcard
     const card = M.card;
     const cardC = this.add.container(card.x + card.w / 2, card.y + card.h / 2).setAngle(card.rotDeg);
+    // The instruction postcard settles gently (different from the owl).
+    this.tweens.add({ targets: cardC, y: { from: cardC.y + 7, to: cardC.y }, duration: 300, ease: 'Cubic.easeOut' });
     const cg = this.add.graphics();
     drawPaperPanel(cg, -card.w / 2, -card.h / 2, card.w, card.h, { radius: 20, tape: true });
     cardC.add(cg);
@@ -309,7 +295,7 @@ export class PrismScene extends Phaser.Scene {
       txt(this, 0, -card.h / 2 + 25, t('menu.howTitle'), {
         size: 15,
         weight: 900,
-        color: '#2a1650',
+        color: '#10192E',
       }),
     );
     const badgeColors = [PAL.rose.base, PAL.amber.base, PAL.teal.base];
@@ -318,18 +304,18 @@ export class PrismScene extends Phaser.Scene {
     let rowY = -card.h / 2 + 44;
     for (let i = 0; i < 3; i++) {
       const bx = left + 28;
-      const by = rowY + 10;
+      const by = rowY + 12;
       const bg = this.add.graphics();
-      bg.fillStyle(0x2a1650, 0.08);
+      bg.fillStyle(badgeColors[i], 0.26);
       bg.fillCircle(bx, by, 10);
       bg.lineStyle(2, badgeColors[i], 0.95);
       bg.strokeCircle(bx, by, 10);
       cardC.add(bg);
-      cardC.add(txt(this, bx, by, String(i + 1), { size: 11, weight: 900, color: '#2a1650' }));
+      cardC.add(txt(this, bx, by, String(i + 1), { size: 11, weight: 900, color: '#10192E' }));
       const row = txt(this, left + 46, rowY, t(`menu.how${i + 1}`), {
         size: 12.5,
         weight: 800,
-        color: '#2a1650',
+        color: '#10192E',
         align: 'left',
         originX: 0,
         originY: 0,
@@ -337,16 +323,10 @@ export class PrismScene extends Phaser.Scene {
         lineSpacing: 1,
       });
       cardC.add(row);
-      rowY += Math.max(20, row.height) + 5;
+      rowY += Math.max(31, row.height) + 7;
     }
 
-    // Play button (canvas pill + DOM hit area), with a soft glow underneath
-    this.add
-      .image(M.play.x + M.play.w / 2, M.play.y + M.play.h / 2 + 4, 'pp-glow')
-      .setDisplaySize(M.play.w * 1.2, M.play.h * 2.4)
-      .setTint(UI.rose)
-      .setAlpha(0.3)
-      .setBlendMode(Phaser.BlendModes.ADD);
+    // Play button (canvas pill + DOM hit area)
     const playRoot = addButton(this, M.play, 'primary', t('menu.play'), {
       fontSize: clamp(M.play.h * 0.34, 16, 20),
     });
@@ -356,8 +336,8 @@ export class PrismScene extends Phaser.Scene {
       txt(this, M.hint.x, M.hint.y, t('menu.spaceHint'), {
         size: M.hint.size,
         weight: 800,
-        color: '#e4d6ff',
-        stroke: '#140a30',
+        color: '#FFF6E6',
+        stroke: '#10192E',
         strokeThickness: 4,
       }),
     );
@@ -375,7 +355,7 @@ export class PrismScene extends Phaser.Scene {
     );
     const tagW = Math.max(96, bestTxt.width + 44);
     const tagG = this.add.graphics();
-    tagG.fillStyle(0x1b0d3a, 0.82);
+    tagG.fillStyle(0x0F1E36, 0.82);
     tagG.fillRoundedRect(M.bestTag.x, M.bestTag.y, tagW, M.bestTag.h, M.bestTag.h / 2);
     tagG.lineStyle(1.5, UI.amber, 0.55);
     tagG.strokeRoundedRect(M.bestTag.x, M.bestTag.y, tagW, M.bestTag.h, M.bestTag.h / 2);
@@ -389,8 +369,8 @@ export class PrismScene extends Phaser.Scene {
     txt(this, M.version.x, M.version.y, `v${VERSION}`, {
       size: 9,
       weight: 800,
-      color: '#d9c6ff',
-      stroke: '#140a30',
+      color: '#FFE5A1',
+      stroke: '#10192E',
       strokeThickness: 3,
       alpha: 0.8,
       originX: 0,
@@ -399,7 +379,7 @@ export class PrismScene extends Phaser.Scene {
 
     // Small paper plane doodle / sparkle accents around the title
     const sp = this.add
-      .image(M.title1.x + M.title1.size * 1.42, M.title1.y - 16, 'pp-spark')
+      .image(second.x + second.width + 3, M.title.y - 18, 'pp-spark')
       .setDisplaySize(19, 19)
       .setTint(UI.amber)
       .setAlpha(0.9);
@@ -416,6 +396,15 @@ export class PrismScene extends Phaser.Scene {
     const st = app.getRun();
     if (!st) return;
     this.play = {};
+    if (L.mode === 'landscape') {
+      // The courier stays in the margin between the instruments and the wheel.
+      const size = Math.min(115, L.lh * 0.29);
+      const courier = this.add.image(L.cx - 150, L.disc.y - 6, 'courier').setDisplaySize(size, size);
+      if (this.mode === 'playing') {
+        this.tweens.add({ targets: courier, y: courier.y - 5, yoyo: true, repeat: -1,
+          duration: 1700, ease: 'Sine.easeInOut' });
+      }
+    }
 
     // Lane chute behind envelopes
     this.laneG = this.add.graphics();
@@ -425,7 +414,7 @@ export class PrismScene extends Phaser.Scene {
     this.bayGlow = this.add
       .image(L.disc.x, L.gateY + 2, 'pp-glow')
       .setDisplaySize(L.laneW * 1.8, 82)
-      .setTint(UI.violet)
+      .setTint(UI.warm)
       .setAlpha(0.4)
       .setBlendMode(Phaser.BlendModes.ADD);
     this.bayG = this.add.graphics();
@@ -443,14 +432,15 @@ export class PrismScene extends Phaser.Scene {
       this.mailboxes[box.color] = root;
       this.mailboxBase[box.color] = root.y;
     }
-    // Ground line under the mailboxes
+    // Single warm wooden counter beneath the three boxes.
     const groundG = this.add.graphics();
     const mb = L.mailboxes;
-    groundG.lineStyle(1.4, UI.cream, 0.12);
-    groundG.beginPath();
-    groundG.moveTo(mb.left - 14, mb.bottom + 2);
-    groundG.lineTo(mb.right + 14, mb.bottom + 2);
-    groundG.strokePath();
+    groundG.fillStyle(0x754133, 1);
+    groundG.fillRect(mb.left - 14, mb.bottom, (mb.right + 14) - (mb.left - 14), 9);
+    groundG.fillStyle(UI.brass, 0.9);
+    groundG.fillRect(mb.left - 14, mb.bottom, (mb.right + 14) - (mb.left - 14), 2.5);
+    groundG.fillStyle(UI.night, 0.5);
+    groundG.fillRect(mb.left - 14, mb.bottom + 7, (mb.right + 14) - (mb.left - 14), 1.5);
 
     // Prism sorter disc (extra rainbow halo controlled while Rainbow is active)
     this.rainbowHalo = this.add
@@ -520,26 +510,38 @@ export class PrismScene extends Phaser.Scene {
     const bottom = L.gateY + 4;
     const h = bottom - top;
     g.clear();
-    // chute body
-    g.fillStyle(0x0f0726, 0.62);
+    // Recessed ink-blue chute (deep ink, like the UI anchors).
+    g.fillStyle(UI.night, 0.92);
     g.fillRoundedRect(x, top, w, h, 16);
-    // dashed side rails
-    g.lineStyle(1.4, UI.cream, 0.16);
-    for (let y = top + 10; y < bottom - 6; y += 16) {
-      g.beginPath();
-      g.moveTo(x + 4, y);
-      g.lineTo(x + 4, Math.min(bottom - 6, y + 8));
-      g.strokePath();
-      g.beginPath();
-      g.moveTo(x + w - 4, y);
-      g.lineTo(x + w - 4, Math.min(bottom - 6, y + 8));
-      g.strokePath();
-    }
-    // soft neon edge glow tinted by the current speed tier
-    g.lineStyle(2, c.base, 0.35);
+    g.lineStyle(1.4, UI.ink, 0.9);
     g.strokeRoundedRect(x, top, w, h, 16);
-    // downward chevrons
-    g.lineStyle(2, c.base, 0.26);
+    // Paired brass rails.
+    g.lineStyle(2, UI.brass, 0.9);
+    g.beginPath();
+    g.moveTo(x + 6, top);
+    g.lineTo(x + 6, bottom);
+    g.moveTo(x + w - 6, top);
+    g.lineTo(x + w - 6, bottom);
+    g.strokePath();
+    // Shaded top lip.
+    g.fillStyle(UI.night2, 0.85);
+    g.fillRoundedRect(x + 2, top + 2, w - 4, 14, 12);
+    g.fillStyle(UI.brass);
+    g.fillRoundedRect(x + 1, top, w - 2, 6, 3);
+    g.fillStyle(UI.warm);
+    g.fillRect(x + 4, top + 1, w - 8, 1.5);
+    g.fillStyle(UI.ink);
+    g.fillRoundedRect(x + 8, top + 7, w - 16, 5, 2);
+    // Rivets on the inlet hood.
+    for (let i = 0; i < 3; i++) {
+      const fx = x + w * (0.25 + i * 0.25);
+      g.fillStyle(UI.brass);
+      g.fillCircle(fx, top + 3, 1.6);
+      g.fillStyle(UI.night2);
+      g.fillCircle(fx, top + 3, 0.9);
+    }
+    // Directional chevrons pointing down toward the intake.
+    g.lineStyle(2, c.base, 0.8);
     for (let y = top + 22; y < bottom - 24; y += 42) {
       g.beginPath();
       g.moveTo(L.cx - 7, y);
@@ -553,11 +555,17 @@ export class PrismScene extends Phaser.Scene {
     const L = this.layout;
     const P = L.hud;
 
+    const scorePlate = this.add.graphics();
+    scorePlate.fillStyle(UI.night2, 0.82);
+    scorePlate.fillRoundedRect(P.score.x - 11, -14, 111, 83, 13);
+    scorePlate.lineStyle(1, UI.brass, 0.52);
+    scorePlate.strokeRoundedRect(P.score.x - 11, -14, 111, 83, 13);
+
     const scoreLabel = this.addTextRef(
       txt(this, P.score.x, P.score.labelY, t('hud.score').toUpperCase(), {
         size: P.score.labelSize,
         weight: 900,
-        color: '#ffd9ea',
+        color: '#FFE5A1',
         originX: 0,
         originY: 0.5,
         letterSpacing: 1,
@@ -578,7 +586,7 @@ export class PrismScene extends Phaser.Scene {
       txt(this, P.best.x, P.best.y, '', {
         size: P.best.size,
         weight: 800,
-        color: '#ffe1ea',
+        color: '#FFF1D2',
         originX: 0,
         originY: 0.5,
         alpha: 0.88,
@@ -602,7 +610,7 @@ export class PrismScene extends Phaser.Scene {
     const pr = P.pause;
     const pauseRoot = this.add.container(pr.x + pr.w / 2, pr.y + pr.h / 2);
     const pg = this.add.graphics();
-    pg.fillStyle(0x241348, 0.94);
+    pg.fillStyle(0x0F1E36, 0.94);
     pg.fillRoundedRect(-pr.w / 2, -pr.h / 2, pr.w, pr.h, 15);
     pg.lineStyle(1.6, UI.cream, 0.36);
     pg.strokeRoundedRect(-pr.w / 2, -pr.h / 2, pr.w, pr.h, 15);
@@ -631,11 +639,11 @@ export class PrismScene extends Phaser.Scene {
       txt(this, L.hint.x, L.hint.y, t('hud.tutorial'), {
         size: 12.5,
         weight: 800,
-        color: '#ffe1ea',
+        color: '#FFF1D2',
         originX: L.hint.originX,
         originY: 0.5,
-        stroke: '#1a0b38',
-        strokeThickness: 3,
+        stroke: UI.inkCss,
+        strokeThickness: 4,
       }),
     );
 
@@ -656,7 +664,7 @@ export class PrismScene extends Phaser.Scene {
     const bestScore = app.getBest() ? app.getBest().score : 0;
     const shownBest = Math.max(bestScore, st.score);
     this.setTextCached(this.hudRefs.bestText, `${t('hud.best')}: ${formatScore(shownBest, loc)}`);
-    this.hudRefs.bestText.setColor(st.score > bestScore ? '#ffe08a' : '#ffe1ea');
+    this.hudRefs.bestText.setColor(st.score > bestScore ? '#ffe08a' : '#FFF1D2');
 
     // Timer
     const remaining = remainingSeconds(st);
@@ -669,7 +677,7 @@ export class PrismScene extends Phaser.Scene {
       const cy = tr.y + tr.h / 2;
       const g = this.timerG;
       g.clear();
-      g.fillStyle(0x1f1044, 0.92);
+      g.fillStyle(0x0F1E36, 0.92);
       g.fillRoundedRect(tr.x, tr.y, tr.w, tr.h, tr.h / 2);
       g.lineStyle(1.6, critical ? 0xff6b8b : UI.cream, critical ? 0.85 : 0.26);
       g.strokeRoundedRect(tr.x, tr.y, tr.w, tr.h, tr.h / 2);
@@ -691,9 +699,9 @@ export class PrismScene extends Phaser.Scene {
       const h = P.streak.h;
       const g = this.streakG;
       g.clear();
-      g.fillStyle(st.rainbow ? 0x4a1f5e : 0x1f1044, 0.92);
+      g.fillStyle(st.rainbow ? 0x492138 : UI.night2, 0.92);
       g.fillRoundedRect(x, y, pillW, h, h / 2);
-      g.lineStyle(1.6, st.rainbow ? 0xffc857 : UI.violet, st.rainbow ? 0.9 : 0.6);
+      g.lineStyle(1.6, st.rainbow ? 0xffc857 : UI.brass, st.rainbow ? 0.9 : 0.6);
       g.strokeRoundedRect(x, y, pillW, h, h / 2);
       this.streakText.setPosition(x + pillW / 2, y + h / 2);
       this.hudRects.streak = { x, y, w: pillW, h };
@@ -713,7 +721,7 @@ export class PrismScene extends Phaser.Scene {
       const h = P.tier.h;
       const g = this.tierG;
       g.clear();
-      g.fillStyle(0x1b0d3a, 0.9);
+      g.fillStyle(0x0F1E36, 0.9);
       g.fillRoundedRect(x, y, pillW, h, h / 2);
       g.lineStyle(1.6, c.base, 0.72);
       g.strokeRoundedRect(x, y, pillW, h, h / 2);
@@ -740,7 +748,7 @@ export class PrismScene extends Phaser.Scene {
     }
 
     // Tutorial hint fades once the first envelope has been delivered.
-    this.hintText.setAlpha(st.sorted === 0 && st.misses === 0 ? 0.86 : 0);
+    this.hintText.setAlpha(st.sorted === 0 && st.misses === 0 ? 1 : 0);
   }
 
   // -------------------------------------------------------------------------
@@ -769,7 +777,7 @@ export class PrismScene extends Phaser.Scene {
       }),
     );
     fitText(title, P.title.maxW, P.title.size, 20);
-    const sub = this.addTextRef(txt(this, P.subtitle.x, P.subtitle.y, t('pause.subtitle'), { size: P.subtitle.size, weight: 700, color: '#d9c6ff' }));
+    const sub = this.addTextRef(txt(this, P.subtitle.x, P.subtitle.y, t('pause.subtitle'), { size: P.subtitle.size, weight: 700, color: '#FFE5A1' }));
     fitText(sub, P.subtitle.maxW, P.subtitle.size, 10);
     const status = this.addTextRef(
       txt(this, P.status.x, P.status.y, t('pause.status', { score: formatScore(st.score, loc), time: formatClock(remainingSeconds(st)) }), {
@@ -803,13 +811,17 @@ export class PrismScene extends Phaser.Scene {
     const loc = app.getLocale();
     const card = R.card;
     const g = this.add.graphics();
-    drawPaperPanel(g, card.x, card.y, card.w, card.h, { radius: 24, tape: true });
+    drawPaperPanel(g, card.x, card.y, card.w, card.h, { radius: 24 });
+
+    // Finished mail receipt: a stamped wax seal (cracked on failure).
+    const stampG = this.add.graphics();
+    drawWaxSeal(stampG, card.x + card.w - 42, card.y + (L.mode === 'portrait' ? 131 : 97), 21, res.reason !== 'time');
 
     const title = this.addTextRef(
       txt(this, R.title.x, R.title.y, res.reason === 'time' ? t('result.titleTime') : t('result.titleSeals'), {
         size: R.title.size,
         weight: 900,
-        color: '#2a1650',
+        color: '#10192E',
       }),
     );
     fitText(title, R.title.maxW, R.title.size, 18);
@@ -817,7 +829,7 @@ export class PrismScene extends Phaser.Scene {
       txt(this, R.subtitle.x, R.subtitle.y, res.reason === 'time' ? t('result.subTime') : t('result.subSeals'), {
         size: R.subtitle.size,
         weight: 700,
-        color: '#6f5590',
+        color: '#5b6b7a',
         originY: 0.5,
         wrap: R.subtitle.maxW,
         lineSpacing: 1,
@@ -829,7 +841,7 @@ export class PrismScene extends Phaser.Scene {
       txt(this, R.scoreLabel.x, R.scoreLabel.y, t('result.score').toUpperCase(), {
         size: R.scoreLabel.size,
         weight: 900,
-        color: '#8a6aa8',
+        color: '#5b6b7a',
         letterSpacing: 1.4,
       }),
     );
@@ -837,7 +849,7 @@ export class PrismScene extends Phaser.Scene {
       txt(this, R.scoreValue.x, R.scoreValue.y, formatScore(res.score, loc), {
         size: R.scoreValue.size,
         weight: 900,
-        color: '#2a1650',
+        color: '#10192E',
         shadow: { x: 0, y: 2, color: '#e7c9a0', blur: 0 },
       }),
     );
@@ -848,7 +860,7 @@ export class PrismScene extends Phaser.Scene {
       txt(this, R.bestLine.x, R.bestLine.y, bestStr, {
         size: R.bestLine.size,
         weight: 900,
-        color: res.newBest ? '#c2571a' : '#6f5590',
+        color: res.newBest ? '#c2571a' : '#5b6b7a',
       }),
     );
     fitText(bestLine, R.bestLine.maxW, R.bestLine.size, 10);
@@ -865,7 +877,7 @@ export class PrismScene extends Phaser.Scene {
     const tg = this.add.graphics();
     for (let i = 0; i < R.tiles.length; i++) {
       const tile = R.tiles[i];
-      tg.fillStyle(0x2a1650, 0.08);
+      tg.fillStyle(0x10192E, 0.08);
       tg.fillRoundedRect(tile.x, tile.y + 2, tile.w, tile.h, 13);
       tg.fillStyle(0xfff3df, 1);
       tg.fillRoundedRect(tile.x, tile.y, tile.w, tile.h, 13);
@@ -875,7 +887,7 @@ export class PrismScene extends Phaser.Scene {
         txt(this, tile.x + tile.w / 2, tile.y + 17, tileData[i].label.toUpperCase(), {
           size: 8.5,
           weight: 900,
-          color: '#8a6aa8',
+          color: '#5b6b7a',
           letterSpacing: 0.4,
         }),
       );
@@ -884,7 +896,7 @@ export class PrismScene extends Phaser.Scene {
         txt(this, tile.x + tile.w / 2, tile.y + tile.h * 0.68, tileData[i].value, {
           size: 20,
           weight: 900,
-          color: '#2a1650',
+          color: '#10192E',
         }),
       );
       fitText(val, tile.w - 12, 20, 12);
@@ -901,7 +913,7 @@ export class PrismScene extends Phaser.Scene {
       txt(this, R.hint.x, R.hint.y, t('result.spaceHint'), {
         size: R.hint.size,
         weight: 800,
-        color: '#8a6aa8',
+        color: '#5b6b7a',
       }),
     );
 
@@ -1006,8 +1018,8 @@ export class PrismScene extends Phaser.Scene {
     const warning = !!(lead && lead.warning);
     const locked = !!(lead && lead.locked);
     const pulse = 0.5 + 0.5 * Math.sin(this.clock * 12);
-    let bayColor = UI.violet;
-    let bayAlpha = 0.32;
+    let bayColor = UI.night2;
+    let bayAlpha = 0.3;
     if (warning) {
       bayColor = 0xff5d7e;
       bayAlpha = 0.55 + 0.35 * pulse;
@@ -1022,9 +1034,9 @@ export class PrismScene extends Phaser.Scene {
     g.clear();
     const bx = L.cx - 31;
     const by = L.gateY - 3;
-    g.fillStyle(0x120826, 0.92);
+    g.fillStyle(0x0F1E36, 0.92);
     g.fillRoundedRect(bx, by, 62, 14, 7);
-    g.lineStyle(2.2, warning ? 0xff5d7e : locked ? PAL.teal.base : UI.violet, warning ? 0.95 : 0.6);
+    g.lineStyle(2.2, warning ? 0xff5d7e : locked ? PAL.teal.base : UI.night2, warning ? 0.95 : 0.6);
     g.strokeRoundedRect(bx, by, 62, 14, 7);
 
     // Exclamation badge for wrong lobe at the bay
@@ -1105,7 +1117,7 @@ export class PrismScene extends Phaser.Scene {
     this.tweens.killTweensOf(this.discSpin);
     this.tweens.add({ targets: this.discSpin, degrees: target, onUpdate: () => this.discSpin.apply(), duration: 170, ease: 'Back.easeOut' });
     const L = this.layout;
-    this.glowRing(L.disc.x, L.disc.y, L.disc.r * 2.2, L.disc.r * 4.2, UI.violet, 260, 0.55);
+    this.glowRing(L.disc.x, L.disc.y, L.disc.r * 2.2, L.disc.r * 4.2, UI.warm, 260, 0.55);
   }
 
   onTierChanged(ev) {
@@ -1163,10 +1175,12 @@ export class PrismScene extends Phaser.Scene {
       this.glowRing(targetX, targetY, box ? box.w * 0.9 : 60, box ? box.w * 2.2 : 150, PAL[env.color].base, 380, 0.6);
       // Floating score
       const scoreY = box ? box.top - 4 : targetY;
+      // The center mailbox sits directly below the intake in landscape.
+      const scoreX = L.mode === 'landscape' && targetX === L.cx ? L.cx + L.disc.r + 39 : targetX;
       const rise = L.mode === 'portrait' ? 26 : 44;
       this.showFloat(
         `+${formatScore(ev.points, this.bridge.getApp().getLocale())}`,
-        targetX,
+        scoreX,
         scoreY,
         ev.rainbow ? '#ffe08a' : '#fff6e6',
         ev.rainbow ? 20 : 17,
@@ -1214,7 +1228,7 @@ export class PrismScene extends Phaser.Scene {
   showXStamp(x, y) {
     const stamp = this.add.container(x, y).setAngle(-10).setScale(1.7).setAlpha(0.98);
     const g = this.add.graphics();
-    g.fillStyle(0x2a0b1c, 0.62);
+    g.fillStyle(0x0F1E36, 0.62);
     g.fillCircle(0, 0, 22);
     g.lineStyle(4, 0xff6b8b, 0.96);
     g.strokeCircle(0, 0, 22);
@@ -1329,6 +1343,12 @@ export class PrismScene extends Phaser.Scene {
     const L = this.layout;
     return {
       mode: this.mode,
+      artwork: this.city && {
+        city: this.city.texture.key,
+        width: this.city.displayWidth,
+        height: this.city.displayHeight,
+        courierLoaded: this.textures.exists('courier'),
+      },
       displayedSeals: this.lastHud.seals,
       displayedTime: this.lastHud.clockStr,
       warningBadgeAlpha: this.warnBadge ? this.warnBadge.alpha : 0,

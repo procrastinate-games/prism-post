@@ -12,29 +12,37 @@ export const PAL = {
   teal: { base: 0x49dccb, bright: 0xbafcf2, deep: 0x1c9f96, dark: 0x0c5450, css: '#49dccb', soft: '#d9f7f2', ink: '#0c5450' },
 };
 
-export const RAINBOW_CSS = ['#ff7fb0', '#ffc857', '#49dccb', '#b497ff'];
-export const RAINBOW_HEX = [0xff7fb0, 0xffc857, 0x49dccb, 0xb497ff];
+// Rainbow bonus cycles the three gameplay families: rose red, marigold,
+// turquoise (the lavender/violet family is retired).
+export const RAINBOW_CSS = [PAL.rose.css, PAL.amber.css, PAL.teal.css];
+export const RAINBOW_HEX = [PAL.rose.base, PAL.amber.base, PAL.teal.base];
 
+// Design palette anchors: midnight petrol, deep ink, paper, brass, warm
+// highlights and the vermilion lacquer key. Violet gradients are retired.
 export const UI = {
-  night: 0x150b2e,
-  night2: 0x221247,
-  night3: 0x2c185a,
-  cream: 0xfff6e6,
-  ink: 0x2a1650,
-  inkCss: '#2a1650',
-  creamCss: '#fff6e6',
-  violet: 0xb497ff,
-  violetCss: '#b497ff',
-  rose: 0xff7fb0,
-  roseCss: '#ff7fb0',
-  amber: 0xffc857,
-  amberCss: '#ffc857',
-  teal: 0x49dccb,
-  tealCss: '#49dccb',
-  paperCss: '#fff6e6',
-  paperInk: '#2a1650',
-  paperMuted: '#6f5590',
+  night: 0x10253C,
+  night2: 0x0f1e36,
+  ink: 0x10192E,
+  inkCss: '#10192E',
+  paper: 0xFFF1D2,
+  paperCss: '#FFF1D2',
+  ivory: 0xFFF6E6,
+  ivoryCss: '#FFF6E6',
+  cream: 0xFFF6E6,
+  creamCss: '#FFF6E6',
+  paperInk: '#10192E',
+  paperMuted: '#5b6b7a',
+  rose: PAL.rose.base,
+  roseCss: PAL.rose.css,
+  amber: PAL.amber.base,
+  amberCss: PAL.amber.css,
+  teal: PAL.teal.base,
+  tealCss: PAL.teal.css,
   coral: 0xff6b8b,
+  brass: 0xE9AB56,
+  warm: 0xFFE5A1,
+  vermilion: 0xC93B2E,
+  darkRed: 0x7A1D16,
 };
 
 export const TIER_COLOR = { calm: PAL.teal, brisk: PAL.amber, express: PAL.rose };
@@ -165,7 +173,8 @@ export function txt(scene, x, y, str, opts = {}) {
   const text = scene.add.text(x, y, str, style);
   text.setOrigin(originX, originY);
   if (letterSpacing) text.setLetterSpacing(letterSpacing);
-  if (shadow) text.setShadow(shadow.x || 0, shadow.y || 0, shadow.color || '#000000', shadow.blur || 0, false, true);
+  // Keep the small letterpress text crisp on light paper.
+  if (shadow) text.setShadow(shadow.x ?? 0, shadow.y ?? 2, shadow.color, shadow.blur ?? 0, false, true);
   if (alpha !== 1) text.setAlpha(alpha);
   text.setResolution(resolution);
   if (maxW) text.setData('maxW', maxW);
@@ -221,46 +230,54 @@ export function ensurePill(scene, variant, w, h, forceKey = null) {
   const r = ch / 2;
   ctx.clearRect(0, 0, cw, ch);
 
-  // Soft bottom lip (baked 3D edge)
+  // Base material per variant:
+  //  primary  -> vermilion lacquer key with a dark red lower lip
+  //  secondary-> pale paper
+  //  ghost/dark-> dark enamel
+  //  amber    -> brass
   ctx.save();
   rrPath(ctx, 1, 1, cw - 2, ch - 2, r);
   if (variant === 'primary') {
-    const g = ctx.createLinearGradient(0, 0, cw, 0);
-    g.addColorStop(0, '#b497ff');
-    g.addColorStop(0.48, '#ff93c2');
-    g.addColorStop(1, '#ffc857');
+    const g = ctx.createLinearGradient(0, 0, 0, ch);
+    g.addColorStop(0, '#EB593B');
+    g.addColorStop(0.55, '#C93B2E');
+    g.addColorStop(1, '#9E281F');
     ctx.fillStyle = g;
   } else if (variant === 'secondary') {
     const g = ctx.createLinearGradient(0, 0, 0, ch);
-    g.addColorStop(0, '#fffaf0');
-    g.addColorStop(1, '#ffe6c2');
+    g.addColorStop(0, '#FFF6E6');
+    g.addColorStop(1, '#FFF1D2');
     ctx.fillStyle = g;
-  } else if (variant === 'amber') {
+  } else if (variant === 'ghost' || variant === 'dark') {
     const g = ctx.createLinearGradient(0, 0, 0, ch);
-    g.addColorStop(0, '#ffe08a');
-    g.addColorStop(1, '#ffc857');
-    ctx.fillStyle = g;
-  } else if (variant === 'ghost') {
-    const g = ctx.createLinearGradient(0, 0, 0, ch);
-    g.addColorStop(0, '#3a2474');
-    g.addColorStop(1, '#281552');
+    g.addColorStop(0, '#1b2a44');
+    g.addColorStop(1, '#10192E');
     ctx.fillStyle = g;
   } else {
-    // dark
     const g = ctx.createLinearGradient(0, 0, 0, ch);
-    g.addColorStop(0, 'rgba(58,36,108,0.95)');
-    g.addColorStop(1, 'rgba(30,16,64,0.95)');
+    g.addColorStop(0, '#F5C878');
+    g.addColorStop(1, '#E9AB56');
     ctx.fillStyle = g;
   }
   ctx.fill();
   ctx.restore();
+
+  // Vermilion lacquer: a dark red lower lip across the bottom edge.
+  if (variant === 'primary') {
+    ctx.save();
+    rrPath(ctx, 1, 1, cw - 2, ch - 2, r);
+    ctx.clip();
+    ctx.fillStyle = '#7A1D16';
+    ctx.fillRect(0, ch - ch * 0.16, cw, ch * 0.16);
+    ctx.restore();
+  }
 
   // Glossy top band
   ctx.save();
   rrPath(ctx, 1, 1, cw - 2, ch - 2, r);
   ctx.clip();
   const gloss = ctx.createLinearGradient(0, 0, 0, ch * 0.55);
-  gloss.addColorStop(0, variant === 'secondary' || variant === 'amber' ? 'rgba(255,255,255,0.75)' : 'rgba(255,255,255,0.34)');
+  gloss.addColorStop(0, 'rgba(255,235,174,0.22)');
   gloss.addColorStop(1, 'rgba(255,255,255,0)');
   ctx.fillStyle = gloss;
   rrPath(ctx, 8, 4, cw - 16, ch * 0.46, ch * 0.23);
@@ -268,7 +285,7 @@ export function ensurePill(scene, variant, w, h, forceKey = null) {
   // Bottom shade
   const shade = ctx.createLinearGradient(0, ch * 0.62, 0, ch);
   shade.addColorStop(0, 'rgba(0,0,0,0)');
-  shade.addColorStop(1, variant === 'secondary' || variant === 'amber' ? 'rgba(160,84,120,0.24)' : 'rgba(20,6,50,0.28)');
+  shade.addColorStop(1, variant === 'secondary' || variant === 'amber' || variant === 'primary' ? 'rgba(160,84,120,0.24)' : 'rgba(20,6,50,0.28)');
   ctx.fillStyle = shade;
   ctx.fillRect(0, ch * 0.5, cw, ch * 0.5);
   ctx.restore();
@@ -278,11 +295,9 @@ export function ensurePill(scene, variant, w, h, forceKey = null) {
   rrPath(ctx, 2, 2, cw - 4, ch - 4, r - 2);
   ctx.lineWidth = 4;
   ctx.strokeStyle =
-    variant === 'secondary' || variant === 'amber'
-      ? 'rgba(42,22,80,0.55)'
-      : variant === 'ghost' || variant === 'dark'
-        ? 'rgba(255,246,230,0.42)'
-        : 'rgba(42,22,80,0.5)';
+    variant === 'primary' ? '#FFCE72' : variant === 'secondary' || variant === 'amber'
+      ? 'rgba(16,25,46,0.55)'
+      : 'rgba(255,246,230,0.42)';
   ctx.stroke();
   ctx.restore();
 
@@ -305,12 +320,15 @@ export function addButton(scene, rect, variant, label, opts = {}) {
   root.add(shadow);
   const key = ensurePill(scene, variant, w, h);
   root.add(scene.add.image(0, 0, key).setDisplaySize(w, h));
-  const dark = variant === 'primary' || variant === 'secondary' || variant === 'amber';
-  const size = fontSize || (variant === 'primary' ? clamp(h * 0.36, 15, 19) : clamp(h * 0.33, 13, 16.5));
-  const text = txt(scene, 0, dark ? -0.5 : -0.5, label, {
+  // Secondary buttons are pale paper with ink labels; primary (vermilion
+  // lacquer) and subdued (dark enamel) buttons carry ivory lettering.
+  const dark = variant === 'secondary';
+  const size = fontSize || (variant === 'secondary' ? clamp(h * 0.33, 13, 16.5) : clamp(h * 0.36, 15, 19));
+  const text = txt(scene, 0, -0.5, label, {
     size,
     weight: 900,
-    color: dark ? '#2a1650' : '#fff6e6',
+    shadow: variant === 'primary' ? { y: 1, color: '#76261A' } : null,
+    color: dark ? '#10192E' : '#FFF6E6',
     maxW: w - 22,
   });
   fitText(text, w - 22, size, 10);
@@ -353,50 +371,55 @@ export function ensureShadow(scene, w, h) {
 export function drawPaperPanel(g, x, y, w, h, opts = {}) {
   const { radius = 22, stripe = true, tape = false } = opts;
   // drop shadow
-  g.fillStyle(0x080314, 0.45);
+  g.fillStyle(0x10253C, 0.45);
   g.fillRoundedRect(x + 5, y + 7, w, h, radius);
-  // base paper
-  g.fillStyle(0xfff3df, 1);
+  // base paper (design paper #FFF1D2)
+  g.fillStyle(UI.paper, 1);
   g.fillRoundedRect(x, y, w, h, radius);
   // stripes band on top (kept inside the rounded corners)
   if (stripe) {
-    const bandH = 7.5;
-    const cols = [PAL.rose.base, 0xfff6e6, PAL.teal.base, 0xfff6e6, PAL.amber.base, 0xfff6e6];
-    const inset = radius + 4;
-    const step = 15;
-    let i = 0;
-    for (let sx = x + inset; sx < x + w - inset; sx += step) {
-      const c = cols[i % cols.length];
-      g.fillStyle(c, 1);
-      const sw = Math.min(step, x + w - inset - sx);
-      if (sw > 0.5) g.fillRect(sx, y + 4.5, sw, bandH);
-      i++;
+    const inset = radius + 1;
+    let red = true;
+    for (let sx = x + inset; sx < x + w - inset - 12; sx += 18) {
+      g.fillStyle(red ? 0xc74a39 : 0x16777b, 0.9);
+      g.fillPoints([{x:sx,y:y+11},{x:sx+5,y:y+4},{x:sx+15,y:y+4},{x:sx+10,y:y+11}],true);
+      red = !red;
     }
-    // inner paper body below the band
-    g.fillStyle(0xfff9ee, 1);
-    g.fillRoundedRect(x + 4, y + 15, w - 8, h - 19, Math.max(6, radius - 5));
   }
   // subtle edge tint + border
-  g.lineStyle(2, 0xd8b78c, 0.9);
+  g.lineStyle(2, UI.ink, 0.55);
   g.strokeRoundedRect(x + 1, y + 1, w - 2, h - 2, radius);
-  g.lineStyle(1, 0xffffff, 0.55);
+  g.lineStyle(1, UI.cream, 0.55);
   g.strokeRoundedRect(x + 5, y + 5, w - 10, h - 10, Math.max(4, radius - 4));
+  // Small postmark and cancellation waves, clear of the header.
   if (tape) {
-    drawTape(g, x + w / 2, y + 1, 84, 20, PAL.amber.base, -0.05);
+    const sx = x + w - 24;
+    const sy = y + 28;
+    g.lineStyle(1, 0x925432, 0.45);
+    g.strokeCircle(sx, sy, 10);
+    g.strokeCircle(sx, sy, 8);
+    drawSymbol(g, 'star', sx, sy, 4, 0x925432, 0.5);
+    for (let line = -1; line <= 1; line++) {
+      g.beginPath();
+      g.moveTo(sx - 37, sy + line * 3);
+      for (let i = 1; i < 30; i++) g.lineTo(sx - 37 + i, sy + line * 3 + Math.sin(i / 3) * 1.1);
+      g.strokePath();
+    }
+    drawTape(g, x + w / 2, y + 1, 60, 14, UI.brass, -0.05);
   }
 }
 
 /** Dark UI card for pause and HUD panels. */
 export function drawDarkCard(g, x, y, w, h, radius = 26) {
-  g.fillStyle(0x080314, 0.5);
+  g.fillStyle(0x10253C, 0.5);
   g.fillRoundedRect(x + 5, y + 8, w, h, radius);
-  g.fillStyle(0x241348, 0.97);
+  g.fillStyle(0x0F1E36, 0.97);
   g.fillRoundedRect(x, y, w, h, radius);
-  g.fillStyle(0x3a2270, 0.55);
+  g.fillStyle(0x0F1E36, 0.55);
   g.fillRoundedRect(x + 6, y + 5, w - 12, Math.min(42, h * 0.3), Math.max(6, radius - 8));
   g.lineStyle(2, UI.cream, 0.22);
   g.strokeRoundedRect(x + 1, y + 1, w - 2, h - 2, radius);
-  g.lineStyle(1, UI.violet, 0.3);
+  g.lineStyle(1, UI.cream, 0.3);
   g.strokeRoundedRect(x + 7, y + 7, w - 14, h - 14, Math.max(6, radius - 7));
 }
 
@@ -408,7 +431,7 @@ export function drawTape(g, x, y, w, h, color, rot = 0) {
   g.fillRect(-w / 2, -h / 2, w, h);
   g.fillStyle(0xffffff, 0.35);
   for (let i = -w / 2 + 6; i < w / 2 - 2; i += 12) g.fillRect(i, -h / 2, 3, h);
-  g.fillStyle(0x1b0c36, 0.18);
+  g.fillStyle(0x0F1E36, 0.18);
   g.fillRect(-w / 2, h / 2 - 2.5, w, 2.5);
   g.restore();
 }
@@ -419,25 +442,16 @@ export function drawTape(g, x, y, w, h, color, rot = 0) {
 
 export function drawWaxSeal(g, x, y, r, cracked = false) {
   if (cracked) {
-    g.fillStyle(0x35225a, 0.9);
+    g.fillStyle(0x0F1E36, 0.9);
     g.fillCircle(x, y, r);
-    g.lineStyle(1.6, 0x6e5a96, 0.9);
+    g.lineStyle(1.6, UI.coral, 0.9);
     g.strokeCircle(x, y, r);
-    // crack lines
-    g.lineStyle(1.8, 0x120826, 0.95);
+    g.lineStyle(1.7, UI.ivory, 0.92);
     g.beginPath();
-    g.moveTo(x - r * 0.62, y - r * 0.5);
-    g.lineTo(x - r * 0.12, y - r * 0.12);
-    g.lineTo(x - r * 0.3, y + r * 0.12);
-    g.lineTo(x + r * 0.2, y + r * 0.5);
-    g.strokePath();
-    g.beginPath();
-    g.moveTo(x - r * 0.12, y - r * 0.12);
-    g.lineTo(x + r * 0.5, y - r * 0.42);
-    g.strokePath();
-    g.beginPath();
-    g.moveTo(x - r * 0.3, y + r * 0.12);
-    g.lineTo(x + r * 0.05, y + r * 0.68);
+    g.moveTo(x + r * 0.26, y - r * 0.84);
+    g.lineTo(x - r * 0.27, y - r * 0.05);
+    g.lineTo(x + r * 0.23, y + r * 0.04);
+    g.lineTo(x - r * 0.24, y + r * 0.88);
     g.strokePath();
     return;
   }
@@ -471,8 +485,8 @@ export function buildDisc(scene, parent, geo, opts = {}) {
   const spin = scene.add.container(0, 0);
   root.add(spin);
   if (glow) {
-    const halo = scene.add.image(0, 0, 'pp-glow').setDisplaySize(r * 5.2, r * 5.2).setTint(UI.violet).setAlpha(0.3).setBlendMode(Phaser.BlendModes.ADD);
-    root.add(halo);
+    const halo = scene.add.image(0, 0, 'pp-glow').setDisplaySize(r * 5.2, r * 5.2).setTint(UI.warm).setAlpha(0.3).setBlendMode(Phaser.BlendModes.ADD);
+    root.addAt(halo, 0);
   }
   const g = scene.add.graphics();
   spin.add(g);
@@ -485,14 +499,37 @@ export function buildDisc(scene, parent, geo, opts = {}) {
       g.fillCircle(Math.cos(a) * orbitR, Math.sin(a) * orbitR, 1.3);
     }
   }
+  // Point from the chute at the active seal on top of the wheel.
+  const ptrG = scene.add.graphics();
+  ptrG.fillStyle(UI.ink, 1);
+  ptrG.fillTriangle(-10, -r - 8, 10, -r - 8, 0, -r + 6);
+  ptrG.fillStyle(UI.warm, 1);
+  ptrG.fillTriangle(-7, -r - 7, 7, -r - 7, 0, -r + 3);
+  root.add(ptrG);
+
   const seals = [];
-  // plate
-  g.fillStyle(0x1b0d3a, 0.95);
-  g.fillCircle(0, 0, r + 3.5);
-  g.lineStyle(2, UI.cream, 0.28);
-  g.strokeCircle(0, 0, r + 3.5);
-  g.fillStyle(0x2a1558, 1);
+  // Broad metal rim with alternating glints and recessed notches.
+  g.fillStyle(UI.brass);
+  g.fillCircle(0, 0, r + 4);
+  g.lineStyle(2, UI.warm, 0.85);
+  g.strokeCircle(0, 0, r + 4);
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    const px = Math.cos(a) * (r + 4);
+    const py = Math.sin(a) * (r + 4);
+    if (i % 2 === 0) {
+      g.fillStyle(UI.warm, 0.9);
+      g.fillCircle(px, py, 1.8);
+    } else {
+      g.fillStyle(UI.night2, 0.95);
+      g.fillCircle(px, py, 2.4);
+    }
+  }
+  // dark housing
+  g.fillStyle(UI.night2, 1);
   g.fillCircle(0, 0, r);
+  g.lineStyle(1.4, UI.cream, 0.25);
+  g.strokeCircle(0, 0, r);
 
   for (let j = 0; j < RING.length; j++) {
     const color = RING[j];
@@ -500,16 +537,13 @@ export function buildDisc(scene, parent, geo, opts = {}) {
     const a = ((-90 + j * 120) * Math.PI) / 180;
     const lx = Math.cos(a) * lobeOffset;
     const ly = Math.sin(a) * lobeOffset;
-    g.fillStyle(0x120826, 0.5);
-    g.fillCircle(lx + 0.8, ly + 1.8, lobeR);
-    g.fillStyle(c.deep, 1);
-    g.fillCircle(lx, ly, lobeR);
+    // inset colored wax medallions (lit enamel) at the lobe positions
     g.fillStyle(c.base, 1);
-    g.fillCircle(lx, ly - 1, lobeR - 2.6);
-    g.fillStyle(c.bright, 0.42);
-    g.fillCircle(lx - lobeR * 0.14, ly - lobeR * 0.22, lobeR * 0.68);
-    g.lineStyle(2, 0x1b0c36, 0.5);
-    g.strokeCircle(lx, ly, lobeR - 1.2);
+    g.fillCircle(lx, ly, lobeR);
+    g.lineStyle(2, c.bright, 0.9);
+    g.strokeCircle(lx, ly - 0.5, lobeR - 2.4);
+    g.lineStyle(1.6, UI.brass, 0.9);
+    g.strokeCircle(lx, ly, lobeR);
     const seal = scene.add.graphics().setPosition(lx, ly);
     drawSymbol(seal, SYMBOL_BY_COLOR[color], 0, lobeR * 0.03, lobeR * 0.46, c.dark, 1);
     spin.add(seal);
@@ -517,11 +551,11 @@ export function buildDisc(scene, parent, geo, opts = {}) {
   }
 
   // centre hub with prism mark
-  g.fillStyle(0x150b2e, 1);
+  g.fillStyle(UI.night2, 1);
   g.fillCircle(0, 0, r * 0.31);
   g.lineStyle(2.2, UI.cream, 0.55);
   g.strokeCircle(0, 0, r * 0.31);
-  g.lineStyle(1.2, UI.violet, 0.5);
+  g.lineStyle(1.2, UI.cream, 0.5);
   g.strokeCircle(0, 0, r * 0.24);
   drawSymbol(g, 'prism', 0, r * 0.005, r * 0.16, UI.cream, 0.95);
 
@@ -543,7 +577,8 @@ export function buildDisc(scene, parent, geo, opts = {}) {
 // Mailboxes
 // ---------------------------------------------------------------------------
 
-/** Cute pillar post box colour-coded with a glowing slot and cream symbol plate. */
+/** Dimensional postal pillar: curved lid, front enamel panel, dark recessed
+ * slot whose mouth sits at the box slot coordinates, and a cream insignia. */
 export function buildMailbox(scene, parent, box) {
   const { x, y, w, h, color } = box;
   const c = PAL[color];
@@ -551,56 +586,61 @@ export function buildMailbox(scene, parent, box) {
   const g = scene.add.graphics();
   root.add(g);
   const hw = w / 2;
-  // ground shadow
-  g.fillStyle(0x080314, 0.5);
-  g.fillEllipse(0, h - 1, w * 0.92, 14);
-  // little legs / base plinth
-  g.fillStyle(c.dark, 1);
-  g.fillRoundedRect(-hw + 7, h - 16, w - 14, 14, 6);
-  // body
-  g.fillStyle(c.dark, 1);
-  g.fillRoundedRect(-hw + 2, 12, w - 4, h - 22, 16);
-  g.fillStyle(c.deep, 1);
-  g.fillRoundedRect(-hw + 4, 14, w - 8, h - 26, 14);
-  // rounded roof cap
-  g.fillStyle(c.dark, 1);
-  g.fillRoundedRect(-hw, 0, w, 34, 16);
-  g.fillStyle(c.base, 1);
-  g.fillRoundedRect(-hw + 2, 2, w - 4, 29, 14);
-  g.fillStyle(c.bright, 0.5);
-  g.fillRoundedRect(-hw + 9, 5, w - 18, 7, 4);
-  // slot
-  const slotW = w * 0.52;
+  // The slot mouth must match the landing coordinates (slotX, slotY).
+  const slotY = box.slotY - y;
+  const slotW = Math.min(w * 0.5, 46);
   const slotH = 11;
-  const slotY = 13;
-  g.fillStyle(0x120826, 1);
-  g.fillRoundedRect(-slotW / 2, slotY, slotW, slotH, 5.5);
-  g.lineStyle(1.6, c.bright, 0.55);
-  g.strokeRoundedRect(-slotW / 2, slotY, slotW, slotH, 5.5);
-  // symbol medallion (cream coin with deep-coloured symbol)
-  const mr = Math.min(w * 0.23, h * 0.21);
-  const my = h * 0.63;
-  g.fillStyle(0x120826, 0.35);
-  g.fillCircle(1, my + 2, mr + 1.5);
-  g.fillStyle(0xfff6e6, 1);
+
+  // Continuous enamel body, vaulted cap and plinth. Keep all layers
+  // inside the mailbox bounds so they meet the counter at every scale.
+  g.fillStyle(UI.ink, 0.5);
+  g.fillEllipse(0, h, w, 7);
+  g.fillStyle(c.dark);
+  g.fillRoundedRect(-hw + 5, 10, w - 10, h - 12, 9);
+  g.fillStyle(c.deep);
+  g.fillRoundedRect(-hw + 8, 13, w - 16, h - 22, 7);
+  g.fillStyle(c.base);
+  g.fillRoundedRect(-hw + 12, 14, w - 24, h - 27, 6);
+  g.fillStyle(c.dark);
+  g.fillRoundedRect(-hw + 3, h - 10, w - 6, 10, 4);
+  g.fillStyle(UI.brass);
+  g.fillRoundedRect(-hw + 5, h - 10, w - 10, 2, 1);
+  g.fillStyle(c.dark);
+  g.fillEllipse(0, 10, w - 6, 20);
+  g.fillStyle(c.base);
+  g.fillEllipse(0, 10, w - 12, 16);
+  g.fillStyle(c.bright, 0.85);
+  g.fillEllipse(-5, 6, w * 0.55, 4);
+  g.fillStyle(c.dark);
+  g.fillRoundedRect(-hw, 9, w, 10, 4);
+  g.fillStyle(c.deep);
+  g.fillRoundedRect(-hw + 2, 10, w - 4, 6, 3);
+  g.fillStyle(UI.warm);
+  g.fillRect(-hw + 4, 10, w - 8, 1.5);
+
+  // Dark recessed slot with a brass edge; the mouth sits at (0, slotY).
+  g.fillStyle(0x10192E, 1);
+  g.fillRoundedRect(-slotW / 2, slotY - slotH / 2, slotW, slotH, 5.5);
+  g.lineStyle(1.6, UI.brass, 0.9);
+  g.strokeRoundedRect(-slotW / 2, slotY - slotH / 2, slotW, slotH, 5.5);
+  g.lineStyle(1.2, UI.brass, 0.5);
+  g.beginPath();
+  g.moveTo(-slotW / 2 - 4, slotY);
+  g.lineTo(-slotW / 2 - 4, slotY + slotH);
+  g.moveTo(slotW / 2 + 4, slotY);
+  g.lineTo(slotW / 2 + 4, slotY + slotH);
+  g.strokePath();
+
+  // Centered cream insignia (medallion) with the family symbol.
+  const mr = Math.min(w * 0.2, h * 0.2);
+  const my = h * 0.62;
+  g.fillStyle(0x10192E, 0.4);
+  g.fillCircle(0, my + 2, mr + 1.5);
+  g.fillStyle(UI.paper, 1);
   g.fillCircle(0, my, mr);
-  g.lineStyle(2, c.base, 0.9);
+  g.lineStyle(2, c.dark, 0.7);
   g.strokeCircle(0, my, mr);
   drawSymbol(g, SYMBOL_BY_COLOR[color], 0, my + mr * 0.04, mr * 0.58, c.dark, 1);
-  // tiny airmail stripe near the bottom
-  const stripeY = h - 24;
-  for (let i = 0; i < 6; i++) {
-    g.fillStyle(i % 2 === 0 ? c.base : 0xfff6e6, 0.75);
-    g.fillRect(-hw + 14 + i * ((w - 28) / 6), stripeY, (w - 28) / 6, 4.5);
-  }
-  // flag on the right side
-  const fx = hw - 3;
-  g.fillStyle(0x120826, 0.55);
-  g.fillRect(fx - 1.2, 22, 2.4, 34);
-  g.fillStyle(c.base, 1);
-  g.fillTriangle(fx + 1, 22, fx + 15, 29, fx + 1, 36);
-  g.lineStyle(1, 0x120826, 0.35);
-  g.strokeTriangle(fx + 1, 22, fx + 15, 29, fx + 1, 36);
 
   if (parent) parent.add(root);
   return root;
@@ -615,7 +655,7 @@ export function drawEnvelopeBody(g, w, h, color) {
   const c = PAL[color];
   const hw = w / 2;
   const hh = h / 2;
-  g.fillStyle(0x080314, 0.35);
+  g.fillStyle(0x10253C, 0.35);
   g.fillRoundedRect(-hw + 1, -hh + 3.5, w, h, 7);
   g.fillStyle(0xfff8ec, 1);
   g.fillRoundedRect(-hw, -hh, w, h, 7);
@@ -630,7 +670,7 @@ export function drawEnvelopeBody(g, w, h, color) {
   g.lineTo(0, hh * 0.16);
   g.lineTo(hw - 8, -hh + 4);
   g.strokePath();
-  g.lineStyle(1.3, 0x9a7fb8, 0.45);
+  g.lineStyle(1.3, 0x5B6B7A, 0.45);
   g.beginPath();
   g.moveTo(-hw + 9, hh - 5);
   g.lineTo(-hw * 0.16, hh * 0.08);
@@ -655,9 +695,9 @@ export function drawEnvelopeBody(g, w, h, color) {
 
 /** HUD chip / tag helper. Draws a rounded pill into Graphics g. */
 export function drawChipBg(g, x, y, w, h, opts = {}) {
-  const { fill = 0x1f1044, fillAlpha = 0.86, border = UI.cream, borderAlpha = 0.22, radius = h / 2, shadow = false } = opts;
+  const { fill = 0x0F1E36, fillAlpha = 0.86, border = UI.cream, borderAlpha = 0.22, radius = h / 2, shadow = false } = opts;
   if (shadow) {
-    g.fillStyle(0x080314, 0.35);
+    g.fillStyle(0x10253C, 0.35);
     g.fillRoundedRect(x + 1, y + 2.5, w, h, radius);
   }
   g.fillStyle(fill, fillAlpha);

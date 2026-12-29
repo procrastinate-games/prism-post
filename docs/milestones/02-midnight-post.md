@@ -36,7 +36,13 @@ Use the supplied image plates at natural aspect ratio. Crop scenery to cover the
 
 ## Acceptance
 
-- [ ] Compare the actual old and new title, play at seed 42, warning, pause and result screens. A reskin must change the composition, setting, machine, letters, mailboxes, HUD and cards together.
-- [ ] Show the city and sharp, undistorted artwork at 360×640, 640×360 and desktop in English and Russian. Keep 44 CSS px controls, keyboard focus, touch, Canvas fallback, DPR changes and iframe support.
-- [ ] Preserve round rules, duration, seed schedules, motion timing, hit targets, localized text, persistent storage, silence, dependencies and draft status. Keep code within the rendering layer and its styles. No new analytics, external assets or requests. Reuse textures and avoid per-frame drawing allocations.
-- [ ] Run the full tests without weakening them. Generate the cover from the new game and validate the clean build and publisher metadata. No deployment.
+- [x] Compare the actual old and new title, play at seed 42, warning, pause and result screens. A reskin must change the composition, setting, machine, letters, mailboxes, HUD and cards together.
+- [x] Show the city and sharp, undistorted artwork at 360×640, 640×360 and desktop in English and Russian. Keep 44 CSS px controls, keyboard focus, touch, Canvas fallback, DPR changes and iframe support.
+- [x] Preserve round rules, duration, seed schedules, motion timing, hit targets, localized text, persistent storage, silence, dependencies and draft status. Keep code within the rendering layer and its styles. No new analytics, external assets or requests. Reuse textures and avoid per-frame drawing allocations.
+- [x] Run the full tests without weakening them. Generate the cover from the new game and validate the clean build and publisher metadata. No deployment.
+
+## Verification
+
+The parent compared title, warning, play, pause and results in muted Chrome. The first implementation sized both backdrops as square textures and put a large seal behind the receipt heading. Use the actual image dimensions for uniform scaling, keep the seal alongside the score, and avoid shadows on dark text over paper. The final pass also moved the intake marker above the wheel and separated the owl, wordmark and instructions. The browser suite now checks the selected painting and rendered aspect ratio in three viewports.
+
+Recreate the comparison with the same test suite in separate checkouts at ab1d64c and the revised draft. Compare the menu and gameplay screenshots in each checkout's `artifacts/screenshots/`. The original game is private and remains playable from that commit.

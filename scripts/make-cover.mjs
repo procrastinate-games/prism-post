@@ -21,7 +21,7 @@ import {
 const WIDTH = 960;
 const HEIGHT = 600;
 const COVER_TARGET = 28; // seconds; rainbow active, brisk tier, ~1,400 points
-const SETTLE_MS = 260;
+const SETTLE_MS = 1900;
 const QUALITY = 90;
 const OUT_FILE = join(ROOT, 'public', 'cover.webp');
 const DIST_INDEX = join(ROOT, 'dist', 'index.html');

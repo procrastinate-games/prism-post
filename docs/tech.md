@@ -23,7 +23,7 @@ Dev-only (not shipped): none besides Vite. Browser tests use a zero-dependency C
 - **Build:** Vite → `dist/` with relative asset URLs and `public/` copied (including `public/game.json` and `public/cover.webp`).
 - **Testing:** `node --test` for pure logic/i18n/storage tests; `scripts/browser-smoke.mjs` for headless Chrome smoke, responsive screenshots, persistence and full-round checks. `npm test` runs both.
 - **Linting / formatting:** none configured; code style is consistent ES modules with JSDoc comments on public functions.
-- **Asset / binary storage:** regular git files, no LFS. Only binary asset is `public/cover.webp` (~<150 KiB); all other graphics are generated procedurally at runtime.
+- **Asset / binary storage:** regular git files, no LFS. The [original art and export commands](../art/midnight-post/README.md) are kept separately from the runtime `public/art/*.webp` and `public/cover.webp`.
 
 ## Project layout
 

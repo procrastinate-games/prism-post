@@ -2,7 +2,7 @@
 
 ## Status
 
-accepted
+Accepted. The [night mail design](../milestones/02-midnight-post.md) supersedes the original procedural-only art decision on 2026-12-29. The draft at ab1d64c lacked a recognizable setting. A pair of local WebP backgrounds and a transparent courier add a sense of place for 296,624 bytes. Interactive elements still use live Phaser graphics. Original paintings and prompts stay in the private [art directory](../../art/midnight-post/README.md), outside the web root. The engine, rules and control architecture are unchanged.
 
 ## Date
 

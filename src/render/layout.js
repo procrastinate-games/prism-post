@@ -106,17 +106,12 @@ function buildPortraitLayout(L) {
     lobeR,
     orbitR: r + 10,
   };
-  L.bgPostcards = [
-    { key: 'pp-postcard-pink', x: 54, y: 236, w: 88, h: 58, rot: -8, alpha: 0.92 },
-    { key: 'pp-postcard-teal', x: lw - 54, y: 276, w: 88, h: 58, rot: 7, alpha: 0.92 },
-  ];
-
   // Top row: score block (label + value), timer, pause. Second row: best line
   // on the left, then streak | tier | seals pills. Row 2 ends at y=104,
   // leaving a clear gap before the lane starts at y=118.
   L.hud = {
     score: { x: 18, labelY: 11, valueY: 36, labelSize: 10.5, valueSize: 29 },
-    best: { x: 18, y: 61, size: 10.5 },
+    best: { x: 18, y: 59, size: 10.5 },
     timer: { x: cx - 43, y: 9, w: 86, h: 34 },
     pause: { x: lw - 16 - 46, y: 8, w: 46, h: 46 },
     streak: { x: 16, y: 76, h: 28, maxW: 108, align: 'left' },
@@ -152,20 +147,15 @@ function buildLandscapeLayout(L) {
     lobeR,
     orbitR: r + 8,
   };
-  L.bgPostcards = [
-    { key: 'pp-postcard-amber', x: 52, y: lh - 37, w: 88, h: 52, rot: -7, alpha: 0.95 },
-    { key: 'pp-postcard-pink', x: lw - 50, y: lh - 37, w: 88, h: 52, rot: 6, alpha: 0.95 },
-  ];
-
   // Left column keeps score, best, streak and tier separated vertically;
   // the timer and pause button sit on the top row, seals on the right.
   L.hud = {
     score: { x: 18, labelY: 11, valueY: 36, labelSize: 10, valueSize: 29 },
-    best: { x: 18, y: 62, size: 10.5 },
+    best: { x: 18, y: 59, size: 10.5 },
     timer: { x: cx - 43, y: 10, w: 86, h: 34 },
     pause: { x: lw - 16 - 46, y: 12, w: 46, h: 46 },
-    streak: { x: 18, y: 72, h: 28, maxW: 146, align: 'left' },
-    tier: { x: 18, y: 106, h: 28, maxW: 146, align: 'left' },
+    streak: { x: 18, y: 76, h: 28, maxW: 146, align: 'left' },
+    tier: { x: 18, y: 110, h: 28, maxW: 146, align: 'left' },
     seals: { x: lw - 18 - 76, y: 110, size: 22, gap: 5 },
   };
   L.hint = { x: L.disc.x + L.disc.r + 24, y: L.disc.y - 22, originX: 0 };
@@ -179,21 +169,21 @@ function buildMenuLayout(L) {
   if (L.mode === 'portrait') {
     const tp = clamp((lh - 640) * 0.3, 0, 60);
     const cardW = Math.min(lw - 28, 344);
-    const cardH = 176;
-    const card = { x: cx - cardW / 2, y: 348 + tp, w: cardW, h: cardH, rotDeg: -1.1 };
+    const cardH = 170;
+    const owl = { x: cx, y: 38 + tp * 0.4, h: 166 + tp * 0.6 };
+    const card = { x: cx - cardW / 2, y: 355 + tp, w: cardW, h: cardH, rotDeg: -1.1 };
     const play = { x: cx - 140, y: card.y + cardH + 12, w: 280, h: 54 };
     return {
       tp,
       globe,
       bestTag: { x: 16, y: 14, h: 30 },
-      title1: { x: cx, y: 86 + tp, size: 62 },
-      title2: { x: cx, y: 148 + tp, size: 44, spacing: 9 },
-      tagline: { x: cx, y: 190 + tp, size: 15.5, maxW: lw - 40 },
-      chips: { x: cx, y: 214 + tp, h: 24 },
-      mascot: { x: cx, y: 288 + tp, r: 38, orbitR: 46 },
+      title: { x: cx, y: 227 + tp, size: 46 },
+      tagline: { x: cx, y: 277 + tp, size: 15, maxW: lw - 40 },
+      chips: { x: cx, y: 302 + tp, h: 25 },
+      owl,
       card,
       play,
-      hint: { x: cx, y: play.y + play.h + 15, size: 12.5 },
+      hint: { x: cx, y: play.y + play.h + 17, size: 12.5 },
       version: { x: 14, y: lh - 8 },
     };
   }
@@ -207,11 +197,10 @@ function buildMenuLayout(L) {
     tp,
     globe,
     bestTag: { x: 16, y: 14, h: 30 },
-    title1: { x: lx, y: 80 + tp, size: 54 },
-    title2: { x: lx, y: 126 + tp, size: 38, spacing: 8 },
-    tagline: { x: lx, y: 163 + tp, size: 13.5, maxW: 290 },
-    chips: { x: lx, y: 185 + tp, h: 22 },
-    mascot: { x: lx, y: 262 + tp, r: 36, orbitR: 44 },
+    title: { x: lx, y: 81 + tp, size: 46 },
+    tagline: { x: lx, y: 276 + tp, size: 14, maxW: 270 },
+    chips: { x: lx, y: 298 + tp, h: 23 },
+    owl: { x: lx, y: 109 + tp, h: 158 },
     card,
     play,
     hint: { x: rx, y: play.y + play.h + 13, size: 12.5 },

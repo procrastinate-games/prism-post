@@ -1047,6 +1047,7 @@ async function main() {
             state: pp.getState(),
             overlay: pp.getOverlay(),
             texts: pp.getTexts().map((t) => t.text),
+            artwork: pp.getVisuals().artwork,
             innerW: W.innerWidth,
             innerH: W.innerHeight,
             bodyOverflow: D.documentElement.scrollWidth <= W.innerWidth + 1 && D.documentElement.scrollHeight <= W.innerHeight + 1,
@@ -1056,6 +1057,13 @@ async function main() {
       check(`${vp.tag}: iframe fills the viewport and game boots`, base.frame.x === 0 && base.frame.y === 0 && approx(base.frame.w, vp.w, 0.5) && approx(base.frame.h, vp.h, 0.5) && base.state.mode === 'menu' && base.innerW === vp.w && base.innerH === vp.h, base.frame);
       check(`${vp.tag}: layout mode is ${vp.mode} at scale ${vp.w / (vp.mode === 'portrait' ? 360 : 640)}`, base.layout.mode === vp.mode && approx(base.layout.s, vp.w / (vp.mode === 'portrait' ? 360 : 640), 1e-6) && base.canvas.cssW === vp.w && base.canvas.cssH === vp.h && base.canvas.width === vp.w && base.canvas.height === vp.h, base.layout);
       check(`${vp.tag}: no page overflow inside the iframe`, base.bodyOverflow === true);
+      const art = base.artwork;
+      const tall = vp.h > vp.w;
+      check(`${vp.tag}: courier and matching city painting load`,
+        art?.courierLoaded && art.city === (tall ? 'cityTall' : 'cityWide'), art);
+      check(`${vp.tag}: city fills the frame without stretching`,
+        art && art.width >= base.layout.lw - 0.01 && art.height >= base.layout.lh - 0.01 &&
+        approx(art.width / art.height, tall ? 941 / 1672 : 1672 / 941, 0.001), art);
       await shot(`${vp.tag}-menu-en`);
 
       // Target sizes in menu + popover.
