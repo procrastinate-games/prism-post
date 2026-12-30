@@ -1,8 +1,14 @@
-# Prism Post · 2026-12-29
+# Prism Post · 2026-12-30
 
-Playable 0.1.0 draft for [pg-website 59](https://github.com/procrastinate-games/pg-website/issues/59) on `experiment/59-prism-post`. Template policy checked at `0f10bdc2cf1fc55cea4dfb803f6bc2d5cddc820d`. No release, no portal changes.
+Release **1.0.0** for [Procrastinate Games](https://procrastinate.games/) ([pg-website 59](https://github.com/procrastinate-games/pg-website/issues/59)). Template policy checked at `0f10bdc2cf1fc55cea4dfb803f6bc2d5cddc820d`. Published via `game-publisher@v8` (`status: "published"`, `useCustomDomain: true`, `showSource: false`).
 
-## Latest playable draft · Night mail
+## Release 1.0.0 · Pace modes, match confirmation and sound
+
+[Milestone notes](milestones/03-pace-and-sound.md). Added Easy / Normal / Pro pace modes with separate records (preserving legacy best on Easy, defaulting to Normal), early cyan match confirmation with a check mark on all tiers including Express/Rainbow, an original 90-second instrumental track (`public/audio/night-shift.mp3`, Git LFS) and Web Audio sound effects with independent menu/pause toggles.
+
+41 unit tests and 205 browser checks passed on desktop, mobile (360×640, 640×360, DPR 2), iframe embeds, Canvas fallback, storage denial and both languages.
+
+## Night mail redesign (previous milestone)
 
 [Visual brief](milestones/02-midnight-post.md) and [paintings](../art/midnight-post/README.md). GPT prepared the design and original artwork through ImageGen. Flint 1.1 Free implemented the first visual pass. The parent corrected the backdrop dimensions, label contrast, seal placement and wheel pointer, refined the layout, polished the postboxes, added the courier to wide playfields and captured a new cover. No gameplay, controls, storage or translation changes.
 

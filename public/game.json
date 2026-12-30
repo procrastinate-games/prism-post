@@ -1,19 +1,20 @@
 {
   "schemaVersion": 1,
   "slug": "prism-post",
-  "status": "draft",
+  "status": "published",
   "title": "Prism Post",
   "shortDescription": "Spin the sorter to match glowing envelopes on the midnight mail shift.",
-  "description": "Line up the heart, star or moon at the top of the wheel before each letter arrives. Match five letters in a row for double points, then keep up as the mail gets faster. Finish the 90-second shift before three mistakes crack all your seals.",
+  "description": "Line up the heart, star or moon at the top of the wheel before each letter arrives. Choose Easy, Normal or Pro pace, match five letters in a row for double points, and keep up as the mail gets faster. Finish the 90-second shift before three mistakes crack all your seals.",
   "primaryCategory": "Arcade",
   "categories": ["Arcade", "Casual"],
   "dimension": "2D",
   "controls": [
     "Click, tap or press Space to turn the wheel one step.",
+    "Choose Easy, Normal or Pro pace in the menu, and toggle music or sound effects in the menu or pause screen.",
     "Use the pause button, P or Escape to pause and resume."
   ],
   "languages": "English, Russian",
-  "saveNote": "Your best shift and language choice are saved in this browser when local storage is available.",
+  "saveNote": "Your best score for each difficulty, language, pace and audio preferences are saved in this browser when local storage is available.",
   "coverAlt": "An owl delivers a letter beside a brass sorting wheel and three colorful postboxes over moonlit rooftops.",
   "accent": "coral",
   "startQuery": "",
@@ -21,5 +22,5 @@
   "showSource": false,
   "supportedDevices": ["desktop", "mobile"],
   "useCustomDomain": true,
-  "lastModified": "2026-12-29"
+  "lastModified": "2026-12-30"
 }

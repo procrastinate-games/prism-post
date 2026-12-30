@@ -18,8 +18,19 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 export const ROOT = resolve(HERE, '../..');
 export const ARTIFACTS = join(ROOT, 'artifacts');
 export const SCREENSHOT_DIR = join(ARTIFACTS, 'screenshots');
-export const CHROME_PATH =
-  process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+function detectChromePath() {
+  if (process.env.CHROME_PATH) return process.env.CHROME_PATH;
+  const candidates = [
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    '/usr/bin/google-chrome',
+    '/usr/bin/google-chrome-stable',
+    '/usr/bin/chromium-browser',
+    '/usr/bin/chromium',
+  ];
+  return candidates.find((p) => existsSync(p)) || candidates[0];
+}
+
+export const CHROME_PATH = detectChromePath();
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -351,8 +362,13 @@ export async function launchHeadlessChrome({ extraArgs = [], windowSize = '1280,
   }
   ensureDir(ARTIFACTS);
   const profileDir = mkdtempSync(join(ARTIFACTS, 'chrome-profile-'));
+  const linuxCiArgs =
+    process.platform === 'linux' && process.env.CI
+      ? ['--no-sandbox', '--disable-dev-shm-usage', '--use-gl=angle', '--use-angle=swiftshader']
+      : [];
   const args = [
     '--headless=new',
+    ...linuxCiArgs,
     `--user-data-dir=${profileDir}`,
     '--mute-audio',
     '--no-first-run',

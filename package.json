@@ -1,7 +1,7 @@
 {
   "name": "prism-post",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
   "description": "Prism Post - a 90-second one-tap sorting arcade game.",
   "scripts": {
