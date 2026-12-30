@@ -10,7 +10,7 @@ import {
   GAPS,
   BREATHER_CHANCE,
   BREATHER_EXTRA,
-  FIRST_ARRIVAL,
+  PACES,
   LAST_ARRIVAL,
 } from './constants.js';
 import { hashSeed, mulberry32 } from './rng.js';
@@ -30,7 +30,8 @@ export function tierForArrival(time) {
  * @param {number|string} seed
  * @returns {{seed:number, initialRot:number, schedule:Array}}
  */
-export function generateRunPlan(seed) {
+export function generateRunPlan(seed, difficulty = 'easy') {
+  const { scale, first } = PACES[difficulty];
   const numericSeed = hashSeed(seed);
   const rng = mulberry32(numericSeed);
 
@@ -40,7 +41,7 @@ export function generateRunPlan(seed) {
   const schedule = [];
   const pushEnvelope = (color, arriveAt) => {
     const tier = tierForArrival(arriveAt);
-    const travel = TRAVEL[tier];
+    const travel = TRAVEL[tier] * scale;
     schedule.push({
       id: schedule.length,
       color,
@@ -53,7 +54,7 @@ export function generateRunPlan(seed) {
   };
 
   // Warm-up envelope always matches the starting lobe: doing nothing sorts it.
-  let arriveAt = FIRST_ARRIVAL;
+  let arriveAt = first;
   pushEnvelope(startColor, arriveAt);
   let prevColor = startColor;
   let sameRun = 1;
@@ -64,7 +65,7 @@ export function generateRunPlan(seed) {
     const [gMin, gMax] = GAPS[tier];
     let gap = gMin + rng() * (gMax - gMin);
     if (rng() < BREATHER_CHANCE) gap += BREATHER_EXTRA;
-    const nextArrival = arriveAt + gap;
+    const nextArrival = arriveAt + gap * scale;
     if (nextArrival > LAST_ARRIVAL) break;
 
     // Never three of the same seal in a row (keeps the read lively).
@@ -86,7 +87,8 @@ export function generateRunPlan(seed) {
  * Validate the structural guarantees of a schedule.
  * @returns {{ok:boolean, errors:string[]}}
  */
-export function validateSchedule(schedule, initialRot) {
+export function validateSchedule(schedule, initialRot, difficulty = 'easy') {
+  const { scale, first: firstTime } = PACES[difficulty];
   const errors = [];
   if (!Array.isArray(schedule) || schedule.length === 0) {
     return { ok: false, errors: ['schedule is empty'] };
@@ -95,7 +97,7 @@ export function validateSchedule(schedule, initialRot) {
 
   const first = schedule[0];
   if (first.color !== RING[initialRot]) errors.push('first envelope must match starting lobe');
-  if (Math.abs(first.arriveAt - FIRST_ARRIVAL) > EPS) errors.push('first arrival time changed');
+  if (Math.abs(first.arriveAt - firstTime) > EPS) errors.push('first arrival time changed');
 
   let sameRun = 1;
   for (let i = 0; i < schedule.length; i++) {
@@ -105,7 +107,7 @@ export function validateSchedule(schedule, initialRot) {
     if (env.symbol !== SYMBOL_BY_COLOR[env.color]) errors.push(`envelope ${i} symbol mismatch`);
     const tier = tierForArrival(env.arriveAt);
     if (env.tier !== tier) errors.push(`envelope ${i} tier should be ${tier}, got ${env.tier}`);
-    if (Math.abs(env.travel - TRAVEL[tier]) > EPS) errors.push(`envelope ${i} travel mismatch`);
+    if (Math.abs(env.travel - TRAVEL[tier] * scale) > EPS) errors.push(`envelope ${i} travel mismatch`);
     if (Math.abs(env.spawnAt - (env.arriveAt - env.travel)) > EPS) {
       errors.push(`envelope ${i} spawn time mismatch`);
     }
@@ -113,7 +115,7 @@ export function validateSchedule(schedule, initialRot) {
     if (env.arriveAt > LAST_ARRIVAL + EPS) errors.push(`envelope ${i} arrives too late`);
     if (i > 0) {
       const prev = schedule[i - 1];
-      const gap = env.arriveAt - prev.arriveAt;
+      const gap = (env.arriveAt - prev.arriveAt) / scale;
       const [gMin, gMax] = GAPS[prev.tier];
       if (gap < gMin - EPS) errors.push(`gap before envelope ${i} too short: ${gap}`);
       if (gap > gMax + BREATHER_EXTRA + EPS) errors.push(`gap before envelope ${i} too long: ${gap}`);

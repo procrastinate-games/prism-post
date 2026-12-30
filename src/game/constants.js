@@ -30,6 +30,12 @@ export const MILESTONE_STREAK = 10; // streak that triggers the prism milestone 
 export const WARN_LEAD = 0.9;
 
 export const FIRST_ARRIVAL = 3.8;
+export const PACES = {
+  easy: { scale: 1, first: FIRST_ARRIVAL },
+  normal: { scale: 2 / 3, first: 2.2 },
+  pro: { scale: 0.5, first: 1.7 },
+};
+export const DIFFICULTIES = Object.keys(PACES);
 export const LAST_ARRIVAL = 88.5;
 
 // Approach duration (seconds) from spawn to the intake bay, per speed tier.
@@ -62,6 +68,9 @@ export const BREATHER_EXTRA = 0.55;
 // Internal storage keys (platform prefix `pg:<slug>:`).
 export const STORAGE_KEYS = {
   best: 'pg:prism-post:best',
+  difficulty: 'pg:prism-post:difficulty',
+  music: 'pg:prism-post:music',
+  effects: 'pg:prism-post:effects',
   locale: 'pg:prism-post:locale',
 };
 

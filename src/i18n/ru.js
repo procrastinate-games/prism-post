@@ -3,6 +3,12 @@ export default {
   'brand.prism': 'Prism',
   'brand.post': 'Post',
 
+  'menu.difficulty': 'Сложность',
+  'menu.easy': 'Легко',
+  'menu.normal': 'Норма',
+  'menu.pro': 'Профи',
+  'menu.music': 'Музыка',
+  'menu.effects': 'Звуковые эффекты',
   'menu.tagline': 'Ночная почта ждёт!',
   'menu.howTitle': 'Как играть',
   'menu.how1': 'Посмотрите на печать. Такой же знак должен быть сверху.',

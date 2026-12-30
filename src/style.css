@@ -315,3 +315,66 @@ body {
     transition: none;
   }
 }
+
+.pp-pace, .pp-sound {
+  position: absolute;
+  display: flex;
+  gap: 5px;
+  pointer-events: auto;
+}
+
+.pp-pace {
+  transform: translate(-50%, -50%);
+  padding: 3px;
+  border-radius: 2em;
+  background: #0b1c34f5;
+  box-shadow: 0 0 0 1.5px #f4cb83a6, 0 4px 8px #06132688;
+}
+
+.pp-sound button, .pp-pace button {
+  position: relative;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0;
+  border-radius: 2em;
+  border: 0;
+  font-size: inherit;
+  font-weight: 900;
+  background: transparent;
+  color: #fff6e6;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.pp-pace button { flex: 1; height: 2.64em; }
+.pp-pace button:hover { background: #224564; }
+.pp-pace button[aria-pressed=true] {
+  background: linear-gradient(#ffe9a7, #f8b451);
+  color: #10253c;
+  box-shadow: inset 0 2px #fff3c8, inset 0 -3px #be732f;
+}
+.pp-sound button {
+  width: 1em;
+  height: 1em;
+  display: grid;
+  place-items: center;
+  background: #10253cf0;
+  border: 1.5px solid #fff6e657;
+  box-shadow: 0 2px 0 #090f22aa;
+}
+.pp-sound button:hover { border-color: #ffda8b; }
+.pp-sound svg {
+  width: 52%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pp-sound [aria-pressed=true] .pp-slash { display: none; }
+.pp-sound [aria-pressed=false] { color: #bbc8d6; }
+.pp-slash { stroke: #ff8c9c; stroke-width: 3; }
+.pp-pace button:focus-visible, .pp-sound button:focus-visible {
+  outline: 3px solid #63ffe9;
+  outline-offset: 1px;
+}

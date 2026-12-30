@@ -6,6 +6,7 @@
 //   * a polite live region for screen-reader announcements and a help line.
 
 import { rectToCss, clamp } from '../render/layout.js';
+import { DIFFICULTIES } from '../game/constants.js';
 import { t } from '../i18n/index.js';
 
 const GLOBE_SVG =
@@ -89,7 +90,63 @@ export function createDomOverlay(rootEl, handlers = {}) {
     pop.appendChild(opt);
   }
 
-  rootEl.append(helpEl, liveEl, hitsEl, globe, pop);
+  const pace = document.createElement('div');
+  pace.className = 'pp-pace';
+  pace.setAttribute('role', 'group');
+  const sound = document.createElement('div');
+  sound.className = 'pp-sound';
+  const icons = {
+    music: '<path d="M9 17V6l11-3v12M9 10l11-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/>',
+    effects: '<path d="M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6M19 5q6 7 0 14"/>',
+  };
+  function choice(group, key, id, action) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset[key] = id;
+    if (group === sound) {
+      button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[id]}<path class="pp-slash" d="M3 3l18 18"/></svg>`;
+    }
+    button.addEventListener('click', event => {
+      action(id);
+      if (event.detail) button.blur();
+    });
+    group.appendChild(button);
+  }
+  for (const id of DIFFICULTIES) choice(pace, 'difficulty', id, handlers.onDifficulty);
+  for (const id of Object.keys(icons)) choice(sound, 'sound', id, handlers.onSound);
+  rootEl.append(helpEl, liveEl, pace, hitsEl, sound, globe, pop);
+
+  function renderOptions() {
+    const { screen, layout } = state;
+    pace.hidden = !screen.difficulty;
+    sound.hidden = !screen.sound;
+    if (!layout) return;
+    if (!pace.hidden) {
+      const { x, y, w } = layout.menu.pace;
+      pace.style.left = `${x * layout.s}px`;
+      pace.style.top = `${y * layout.s}px`;
+      pace.style.width = `${Math.max(174, w * layout.s)}px`;
+      pace.style.fontSize = `${clamp(15 * layout.s, 12, 28)}px`;
+      pace.setAttribute('aria-label', t('menu.difficulty'));
+      for (const btn of pace.children) {
+        const id = btn.dataset.difficulty;
+        btn.textContent = t(`menu.${id}`);
+        btn.setAttribute('aria-pressed', String(screen.difficulty === id));
+      }
+    }
+    if (!sound.hidden) {
+      const scale = clamp(layout.s, 0.72, 1.5);
+      sound.style.right = `${16 * layout.s + 68 * scale + 8}px`;
+      sound.style.top = `${12 * layout.s}px`;
+      sound.style.fontSize = `${Math.max(44, 44 * scale)}px`;
+      for (const btn of sound.children) {
+        const id = btn.dataset.sound;
+        btn.title = t(`menu.${id}`);
+        btn.setAttribute('aria-label', btn.title);
+        btn.setAttribute('aria-pressed', String(screen.sound[id]));
+      }
+    }
+  }
 
   // --- language popover ---------------------------------------------------
   function syncLocale() {
@@ -232,6 +289,7 @@ export function createDomOverlay(rootEl, handlers = {}) {
       state.layout = layout;
       renderHits();
       renderGlobe();
+      renderOptions();
     },
     setScreen(screen) {
       const prevMode = state.screen.mode;
@@ -239,6 +297,8 @@ export function createDomOverlay(rootEl, handlers = {}) {
         mode: screen.mode || 'playing',
         buttons: screen.buttons || [],
         globe: screen.globe || null,
+        difficulty: screen.difficulty,
+        sound: screen.sound,
       };
       if (!state.screen.globe) {
         closeLang(false);
@@ -248,6 +308,7 @@ export function createDomOverlay(rootEl, handlers = {}) {
       }
       renderHits();
       renderGlobe();
+      renderOptions();
     },
     setLocale(locale) {
       state.locale = locale === 'ru' ? 'ru' : 'en';
@@ -319,6 +380,8 @@ export function createDomOverlay(rootEl, handlers = {}) {
     destroy() {
       window.removeEventListener('pointerdown', onWindowPointerDown, true);
       window.clearTimeout(state.announceTimer);
+      pace.remove();
+      sound.remove();
       pop.remove();
       globe.remove();
       hitsEl.remove();

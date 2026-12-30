@@ -1,6 +1,7 @@
 // Application state machine for Prism Post: menu | playing | paused | result.
 // Pure JS (no Phaser/DOM): owns the run, safe persistence and locale choices.
 
+import { DIFFICULTIES } from './constants.js';
 import { createRun, stepSim, rotateSim, getSnapshot } from './sim.js';
 import { randomSeed } from './rng.js';
 import { setLocale as setI18nLocale, normalizeLocale } from '../i18n/index.js';
@@ -11,7 +12,9 @@ export function createApp({ store, seedSource = randomSeed } = {}) {
   let result = null;
   let runCounter = 0;
   let locale = normalizeLocale(store ? store.loadLocale() : 'en');
-  let best = store ? store.loadBest() : null;
+  let difficulty = store?.loadDifficulty() ?? 'normal';
+  const records = new Map(DIFFICULTIES.map(id => [id, store?.loadBest(id) ?? null]));
+  let best = records.get(difficulty);
   setI18nLocale(locale);
 
   function finalize() {
@@ -25,7 +28,8 @@ export function createApp({ store, seedSource = randomSeed } = {}) {
         sorted: run.sorted,
         updatedAt: new Date().toISOString(),
       };
-      if (store) store.saveBest(best);
+      records.set(difficulty, best);
+      store?.saveBest(best, difficulty);
     }
     result = {
       reason: run.endReason,
@@ -50,6 +54,16 @@ export function createApp({ store, seedSource = randomSeed } = {}) {
     getLocale() {
       return locale;
     },
+    getDifficulty() {
+      return difficulty;
+    },
+    setDifficulty(id) {
+      if (mode !== 'menu' || !DIFFICULTIES.includes(id) || id === difficulty) return false;
+      difficulty = id;
+      best = records.get(id);
+      store?.saveDifficulty(id);
+      return true;
+    },
     getBest() {
       return best ? { ...best } : null;
     },
@@ -72,7 +86,7 @@ export function createApp({ store, seedSource = randomSeed } = {}) {
 
     /** Start a fresh shift. A run never touches the language preference. */
     startRun(seed = seedSource()) {
-      run = createRun(seed);
+      run = createRun(seed, difficulty);
       result = null;
       runCounter += 1;
       mode = 'playing';

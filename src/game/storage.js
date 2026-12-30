@@ -1,7 +1,7 @@
 // Safe persistence helpers. Storage failures never break gameplay or language
 // switching: the app keeps working with in-memory values.
 
-import { STORAGE_KEYS, SUPPORTED_LOCALES, DEFAULT_LOCALE } from './constants.js';
+import { DIFFICULTIES, STORAGE_KEYS, SUPPORTED_LOCALES, DEFAULT_LOCALE } from './constants.js';
 
 function defaultAdapter() {
   try {
@@ -51,15 +51,30 @@ export function createStore(adapter) {
     }
   };
 
+  // The original record belongs to Easy. Keep its exact key.
+  const bestKey = (id) => id === 'easy' ? STORAGE_KEYS.best : `${STORAGE_KEYS.best}:${id}`;
   return {
+    loadDifficulty() {
+      const id = read(STORAGE_KEYS.difficulty);
+      return DIFFICULTIES.includes(id) ? id : 'normal';
+    },
+    saveDifficulty(id) {
+      return DIFFICULTIES.includes(id) && write(STORAGE_KEYS.difficulty, id);
+    },
+    loadSound(channel) {
+      return read(STORAGE_KEYS[channel]) !== 'off';
+    },
+    saveSound(channel, enabled) {
+      return write(STORAGE_KEYS[channel], enabled ? 'on' : 'off');
+    },
     loadLocale() {
       return normalizeLocale(read(STORAGE_KEYS.locale));
     },
     saveLocale(locale) {
       return write(STORAGE_KEYS.locale, normalizeLocale(locale));
     },
-    loadBest() {
-      const raw = read(STORAGE_KEYS.best);
+    loadBest(id = 'easy') {
+      const raw = read(bestKey(id));
       if (!raw) return null;
       try {
         return sanitizeBest(JSON.parse(raw));
@@ -67,10 +82,10 @@ export function createStore(adapter) {
         return null;
       }
     },
-    saveBest(best) {
+    saveBest(best, id = 'easy') {
       const clean = sanitizeBest(best);
       if (!clean) return false;
-      return write(STORAGE_KEYS.best, JSON.stringify(clean));
+      return write(bestKey(id), JSON.stringify(clean));
     },
   };
 }

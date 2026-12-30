@@ -170,16 +170,20 @@ function buildMenuLayout(L) {
     const tp = clamp((lh - 640) * 0.3, 0, 60);
     const cardW = Math.min(lw - 28, 344);
     const cardH = 170;
-    const owl = { x: cx, y: 38 + tp * 0.4, h: 166 + tp * 0.6 };
+    const compact = L.s < 0.87;
+    const owl = compact
+      ? { x: cx - 110, y: 98 + tp, h: 100 }
+      : { x: cx, y: 54 + tp * 0.4, h: 116 + tp * 0.6 };
     const card = { x: cx - cardW / 2, y: 355 + tp, w: cardW, h: cardH, rotDeg: -1.1 };
     const play = { x: cx - 140, y: card.y + cardH + 12, w: 280, h: 54 };
     return {
       tp,
       globe,
       bestTag: { x: 16, y: 14, h: 30 },
-      title: { x: cx, y: 227 + tp, size: 46 },
-      tagline: { x: cx, y: 277 + tp, size: 15, maxW: lw - 40 },
-      chips: { x: cx, y: 302 + tp, h: 25 },
+      title: compact ? { x: cx + 48, y: 128 + tp, size: 39 } : { x: cx, y: 190 + tp, size: 42 },
+      tagline: { x: compact ? cx + 48 : cx, y: (compact ? 178 : 234) + tp, size: 15, maxW: compact ? 210 : lw - 40 },
+      chips: { x: cx, y: (compact ? 211 : 251) + tp, h: 25 },
+      pace: { x: cx, y: (compact ? 291 : 309) + tp, w: 298 },
       owl,
       card,
       play,
@@ -198,9 +202,10 @@ function buildMenuLayout(L) {
     globe,
     bestTag: { x: 16, y: 14, h: 30 },
     title: { x: lx, y: 81 + tp, size: 46 },
-    tagline: { x: lx, y: 276 + tp, size: 14, maxW: 270 },
-    chips: { x: lx, y: 298 + tp, h: 23 },
-    owl: { x: lx, y: 109 + tp, h: 158 },
+    tagline: { x: lx, y: 242 + tp, size: 14, maxW: 270 },
+    chips: { x: lx, y: 260 + tp, h: 23 },
+    pace: { x: lx, y: 316 + tp, w: 264 },
+    owl: { x: lx, y: 110 + tp, h: 125 },
     card,
     play,
     hint: { x: rx, y: play.y + play.h + 13, size: 12.5 },

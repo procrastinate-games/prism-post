@@ -253,10 +253,12 @@ async function domControlRects(client, inFrame = false) {
     const vis = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
     const toRect = (el) => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
     const hits = Array.from(document.querySelectorAll('.pp-hit')).map((el) => ({ kind: 'hit', id: el.dataset.action, rect: toRect(el), aria: el.getAttribute('aria-label') }));
+    const settings = Array.from(document.querySelectorAll('[data-difficulty], [data-sound]')).filter(vis)
+      .map(el => ({ kind: 'setting', id: el.dataset.difficulty || el.dataset.sound, rect: toRect(el) }));
     const globeEl = document.querySelector('#pp-globe');
     const globe = globeEl && !globeEl.hidden ? [{ kind: 'globe', id: 'globe', rect: toRect(globeEl), aria: globeEl.getAttribute('aria-label') }] : [];
     const opts = Array.from(document.querySelectorAll('.pp-lang-opt')).filter(vis).map((el) => ({ kind: 'lang-opt', id: el.dataset.locale, rect: toRect(el) }));
-    return { width: window.innerWidth, height: window.innerHeight, controls: [...hits, ...globe, ...opts] };
+    return { width: window.innerWidth, height: window.innerHeight, controls: [...hits, ...globe, ...opts, ...settings] };
   })()`;
   if (!inFrame) return client.evaluate(expr);
   return client.evaluate(
@@ -421,6 +423,11 @@ async function main() {
     }
 
     // -----------------------------------------------------------------------
+    check('Normal is selected by default and the menu is silent', await client.evaluate(`
+      __prismPost.getDifficulty() === 'normal' && document.querySelector('[data-difficulty=normal]').ariaPressed === 'true'
+      && !__prismPost.getAudio().playing && !__prismPost.getAudio().context`));
+    // Keep every original timing and score assertion on the legacy pace.
+    await clickOverlayControl(client, '[data-difficulty=easy]');
     section('Keyboard / mouse / touch rotation and pause controls');
     // -----------------------------------------------------------------------
     await client.evaluate(`window.__prismPost.setManual(true)`);
@@ -644,6 +651,8 @@ async function main() {
       const rt1 = await client.evaluate(`({ mode: window.__prismPost.getMode(), snap: window.__prismPost.getSnapshot(), vis: window.__prismPost.getVisuals() })`);
       check('real-time loop advances the clock and envelopes', rt1.mode === 'playing' && rt1.snap.elapsed > 0.85 && rt1.snap.elapsed < 2.2 && rt1.snap.inFlight.length >= 1 && rt1.vis.envCount >= 1, { elapsed: rt1.snap.elapsed, env: rt1.vis.envCount, inFlight: rt1.snap.inFlight.length });
 
+      const sound = await client.evaluate('__prismPost.getAudio()');
+      check('local music decodes and plays after input', sound.playing && sound.ready >= 2 && sound.position > 0.1 && sound.context === 'running', sound);
       // Pause with P and confirm the clock freezes.
       await pressP(client);
       await sleep(80);
@@ -652,6 +661,7 @@ async function main() {
       const pausedB = await client.evaluate(`window.__prismPost.getSnapshot().elapsed`);
       check('pausing freezes the clock completely', approx(pausedA, pausedB, 1e-9), { pausedA, pausedB });
 
+      check('pause silences music and effects', await client.evaluate('!__prismPost.getAudio().playing && !__prismPost.getAudio().voices'));
       // Resume with P and confirm the clock runs again.
       await pressP(client);
       await sleep(450);
@@ -675,6 +685,7 @@ async function main() {
       const tHidden2 = await client.evaluate(`window.__prismPost.getSnapshot().elapsed`);
       check('auto-paused clock stays frozen while hidden', approx(tHidden, tHidden2, 1e-9), { tHidden, tHidden2 });
 
+      check('backgrounding stops playback', await client.evaluate('!__prismPost.getAudio().playing && !__prismPost.getAudio().voices'));
       // Restore visibility; the game must stay paused until the player resumes.
       await client.evaluate(`(() => { delete document.hidden; delete document.visibilityState; document.dispatchEvent(new Event('visibilitychange')); })()`);
       await sleep(120);
@@ -1002,6 +1013,10 @@ async function main() {
       await injectHelpers(client);
       const noStore = await client.evaluate(`(() => { const pp = window.__prismPost; return { state: pp.getState(), texts: pp.getTexts().map((t) => t.text), overlay: pp.getOverlay(), lang: document.documentElement.lang, storageThrows: (() => { try { localStorage.getItem('x'); return false; } catch (e) { return true; } })() }; })()`);
       check('boots normally when storage throws', noStore.state.mode === 'menu' && noStore.state.locale === 'en' && noStore.state.best === null && noStore.storageThrows === true && noStore.texts.includes('Start sorting'), noStore);
+      await clickOverlayControl(client, '[data-difficulty=easy]');
+      await clickOverlayControl(client, '[data-sound=music]');
+      check('speed and sound work without storage', await client.evaluate(
+        "__prismPost.getDifficulty() === 'easy' && !__prismPost.getAudio().music"));
       // Language switch still works in memory.
       await client.evaluate(`(() => { const pp = window.__prismPost; pp.setLocale('ru'); pp.setManual(true); pp.startRun(7); window.__ppPerfectUntil(pp, 5); return true; })()`);
       await sleep(200);
@@ -1194,6 +1209,7 @@ async function main() {
       await client.waitFor('window.__prismPost && window.__prismPost.isReady()', { timeout: 20000 });
       await sleep(380);
       await injectHelpers(client);
+      await clickOverlayControl(client, '[data-difficulty=easy]');
       await client.evaluate(`(() => { const pp = window.__prismPost; pp.setManual(true); pp.startRun(42); pp.advance(3.0); })()`);
       await sleep(200);
       const canvasRun = await client.evaluate(`(() => { const pp = window.__prismPost; const locked = pp.getSnapshot().inFlight[0]; pp.rotate(); pp.rotate(); return { locked, texts: pp.getTexts().map((t) => t.text), canvas: pp.getCanvas() }; })()`);
@@ -1205,6 +1221,58 @@ async function main() {
     }
 
     // -----------------------------------------------------------------------
+    section('Pace, last-letter confirmation and audio settings');
+    await client.evaluate('localStorage.clear()');
+    await navigate(client, `${server.baseUrl}/index.html?pace=1`);
+    await client.waitFor('window.__prismPost?.isReady()', { timeout: 20000 });
+    await sleep(300);
+    await injectHelpers(client);
+    await client.evaluate('__prismPost.setManual(true)');
+    for (const [id, first, count] of [['easy', 3.8, 38], ['normal', 2.2, 59], ['pro', 1.7, 79]]) {
+      await clickOverlayControl(client, '[data-difficulty=' + id + ']');
+      const info = await client.evaluate(`(() => {
+        const pp = __prismPost;
+        pp.startRun(42);
+        const plan = pp.getSchedule();
+        pp.advance(plan[0].spawnAt + 0.12);
+        return [plan[0].arriveAt, plan.length];
+      })()`);
+      check(id + ' has the right first arrival and count', info[0] === first && info[1] === count, info);
+      await sleep(120);
+      check(id + ' confirms an early match', await client.evaluate('__prismPost.getVisuals().matchVisible'));
+      await client.evaluate('__ppPerfectUntil(__prismPost, __prismPost.getSchedule().at(-1).arriveAt - 0.35)');
+      await sleep(150);
+      const late = await client.evaluate('({s:__prismPost.getSnapshot(), v:__prismPost.getVisuals()})');
+      check(id + ' confirms the final envelope in Express with Rainbow', late.s.sorted === count - 1 &&
+        late.s.tier === 'express' && late.s.rainbow && late.v.matchVisible && late.v.bayGlowTint === 0xbafcf2, late.v);
+      await client.evaluate('__prismPost.rotate()');
+      await sleep(120);
+      check(id + ' immediately clears a wrong turn', await client.evaluate('!__prismPost.getVisuals().matchVisible && __prismPost.getVisuals().warningBadgeAlpha > 0'));
+      await client.evaluate('__ppPerfectUntil(__prismPost, 90)');
+      const done = await client.evaluate('({res:__prismPost.getResult(), best:__prismPost.getBest(), audio:__prismPost.getAudio(), vis:__prismPost.getVisuals()})');
+      check(
+        id + ' finishes with a separate best and no music or check mark',
+        done.res.sorted === count && done.best.score === count * 200 - 400 && !done.audio.playing && !done.vis.matchVisible,
+        done,
+      );
+      await client.evaluate('__prismPost.menu()');
+    }
+    await clickOverlayControl(client, '[data-sound=music]');
+    await clickOverlayControl(client, '[data-action=play]');
+    check('effects alone work with music off', await client.evaluate(
+      '(__prismPost.rotate(), !__prismPost.getAudio().playing && __prismPost.getAudio().voices > 0)'));
+    await pressP(client);
+    await clickOverlayControl(client, '[data-sound=effects]');
+    await clickOverlayControl(client, '[data-sound=music]');
+    await clickOverlayControl(client, '[data-action=resume]');
+    await sleep(250);
+    check('music alone works after resume', await client.evaluate(
+      '(__prismPost.rotate(), __prismPost.getAudio().playing && __prismPost.getAudio().position > 0 && !__prismPost.getAudio().voices)'));
+    await navigate(client, `${server.baseUrl}/index.html?settings=1`);
+    await client.waitFor('window.__prismPost?.isReady()', { timeout: 20000 });
+    check('speed, best and independent audio switches persist', await client.evaluate(
+      "__prismPost.getDifficulty() === 'pro' && __prismPost.getBest().score === 15400 && __prismPost.getAudio().music && !__prismPost.getAudio().effects && !__prismPost.getAudio().playing"));
+
     section('Network and console hygiene');
     // -----------------------------------------------------------------------
     {

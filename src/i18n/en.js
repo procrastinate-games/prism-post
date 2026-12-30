@@ -3,6 +3,12 @@ export default {
   'brand.prism': 'Prism',
   'brand.post': 'Post',
 
+  'menu.difficulty': 'Difficulty',
+  'menu.easy': 'Easy',
+  'menu.normal': 'Normal',
+  'menu.pro': 'Pro',
+  'menu.music': 'Music',
+  'menu.effects': 'Sound effects',
   'menu.tagline': 'Sort the midnight mail.',
   'menu.howTitle': 'How to play',
   'menu.how1': 'Match the top symbol to the seal on the envelope.',

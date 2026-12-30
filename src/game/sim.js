@@ -16,8 +16,8 @@ import { generateRunPlan } from './sequence.js';
 const EPS = 1e-9;
 
 /** Create a fresh 90-second run from a seed. */
-export function createRun(seed) {
-  const plan = generateRunPlan(seed);
+export function createRun(seed, difficulty = 'easy') {
+  const plan = generateRunPlan(seed, difficulty);
   return {
     seed: plan.seed,
     initialRot: plan.initialRot,

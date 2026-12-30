@@ -94,6 +94,7 @@ async function main() {
       const pp = window.__prismPost;
       pp.setManual(true);
       pp.setLocale('en');
+      document.querySelector('[data-difficulty="easy"]').click();
       pp.startRun(42);
       window.__ppPerfectUntil(pp, ${COVER_TARGET});
       return { mode: pp.getMode(), locale: pp.getLocale(), snap: pp.getSnapshot(), layout: pp.getLayout() };

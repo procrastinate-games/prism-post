@@ -15,6 +15,7 @@ import '@fontsource/pacifico/cyrillic-400.css';
 import './style.css';
 
 import Phaser from 'phaser';
+import { createAudio } from './audio.js';
 import { createStore } from './game/storage.js';
 import { createApp } from './game/app-state.js';
 import { createDomOverlay } from './ui/domOverlay.js';
@@ -45,6 +46,7 @@ let layout = computeCurrentLayout();
 
 const store = createStore();
 const app = createApp({ store });
+const audio = createAudio(store);
 
 let scene = null;
 let sceneReady = false;
@@ -92,6 +94,8 @@ function currentScreenSpec() {
       mode: 'menu',
       buttons: [{ id: 'play', rect: L.menu.play, aria: t('menu.playAria') }],
       globe: L.menu.globe,
+      difficulty: app.getDifficulty(),
+      sound: audio.settings(),
     };
   }
   if (mode === 'playing') {
@@ -106,6 +110,7 @@ function currentScreenSpec() {
       mode: 'paused',
       buttons: L.pause.buttons.map((b) => ({ id: b.id, rect: b.rect, aria: t(b.aria) })),
       globe: L.pause.globe,
+      sound: audio.settings(),
     };
   }
   return {
@@ -116,6 +121,16 @@ function currentScreenSpec() {
 }
 
 const overlay = createDomOverlay(overlayEl, {
+  onDifficulty(id) {
+    if (app.setDifficulty(id)) {
+      scene?.refreshBest();
+      overlay.setScreen(currentScreenSpec());
+    }
+  },
+  onSound(channel) {
+    audio.toggle(channel);
+    overlay.setScreen(currentScreenSpec());
+  },
   onLocale: (loc) => changeLocale(loc),
   onAction: (id) => handleAction(id),
   onPress: (id, pressed) => scene?.buttonPress(id, pressed),
@@ -196,6 +211,7 @@ function processEvents(events) {
   lastEvents = events;
   let endedInBatch = 0;
   for (const ev of events) {
+    audio.handle(ev);
     stats.eventCounts[ev.type] = (stats.eventCounts[ev.type] || 0) + 1;
     if (ev.type === 'rotate') {
       stats.rotations += 1;
@@ -403,6 +419,7 @@ if (stageEl) {
 // Auto-pause when the tab or app goes to the background.
 document.addEventListener('visibilitychange', () => {
   if (!(document.hidden || document.visibilityState === 'hidden')) return;
+  audio.stop();
   if (app.getMode() !== 'playing') return;
   stats.pauses += 1;
   stats.autoPauses += 1;
@@ -562,6 +579,8 @@ const debugApi = {
   getBest: () => app.getBest(),
   getSchedule: () => app.getSchedule(),
   getStats: cloneStats,
+  getAudio: audio.status,
+  getDifficulty: () => app.getDifficulty(),
   getEvents: () => lastEvents,
   getTexts: () => (scene ? scene.getTextSnapshot() : []),
   getHudBounds: () => (scene ? scene.getHudBounds() : null),

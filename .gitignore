@@ -19,3 +19,5 @@ artifacts/
 !.vscode/extensions.json
 .idea/
 .DS_Store
+
+/art/audio/*.dat

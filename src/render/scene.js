@@ -25,7 +25,7 @@ import {
 import { clamp } from './layout.js';
 import { t } from '../i18n/index.js';
 import { formatScore, formatClock } from '../game/format.js';
-import { getInFlight, remainingSeconds } from '../game/sim.js';
+import { intakeColor, getInFlight, remainingSeconds } from '../game/sim.js';
 import { VERSION } from '../version.js';
 
 const RESULT_DELAY = 560;
@@ -353,13 +353,22 @@ export class PrismScene extends Phaser.Scene {
         originY: 0.5,
       }),
     );
-    const tagW = Math.max(96, bestTxt.width + 44);
     const tagG = this.add.graphics();
-    tagG.fillStyle(0x0F1E36, 0.82);
-    tagG.fillRoundedRect(M.bestTag.x, M.bestTag.y, tagW, M.bestTag.h, M.bestTag.h / 2);
-    tagG.lineStyle(1.5, UI.amber, 0.55);
-    tagG.strokeRoundedRect(M.bestTag.x, M.bestTag.y, tagW, M.bestTag.h, M.bestTag.h / 2);
-    drawSymbol(tagG, 'star', M.bestTag.x + 17, M.bestTag.y + M.bestTag.h / 2, 5.6, UI.amber, 1);
+    const drawBestTag = () => {
+      const tagW = Math.max(126, bestTxt.width + 44);
+      tagG.clear();
+      tagG.fillStyle(0x0F1E36, 0.82);
+      tagG.fillRoundedRect(M.bestTag.x, M.bestTag.y, tagW, M.bestTag.h, M.bestTag.h / 2);
+      tagG.lineStyle(1.5, UI.amber, 0.55);
+      tagG.strokeRoundedRect(M.bestTag.x, M.bestTag.y, tagW, M.bestTag.h, M.bestTag.h / 2);
+      drawSymbol(tagG, 'star', M.bestTag.x + 17, M.bestTag.y + M.bestTag.h / 2, 5.6, UI.amber, 1);
+    };
+    this.refreshBest = () => {
+      const current = app.getBest()?.score ?? 0;
+      bestTxt.setText(`${t('menu.best')}: ${formatScore(current, app.getLocale())}`);
+      drawBestTag();
+    };
+    drawBestTag();
     tagG.setDepth(bestTxt.depth);
     this.children.bringToTop(bestTxt);
     bestTxt.setDepth(1);
@@ -482,6 +491,14 @@ export class PrismScene extends Phaser.Scene {
     badge.add(bang);
     badge.setAlpha(0);
     this.warnBadge = badge;
+
+    // Keep the confirmation above the letter and the Rainbow glow.
+    this.matchBadge = this.add.graphics({ x: L.cx - L.laneW / 2 - 4, y: L.gateY - 12 });
+    this.matchBadge.fillStyle(0x0f2941).fillCircle(0, 0, 14);
+    this.matchBadge.fillStyle(0x63ffe9).fillCircle(0, 0, 12);
+    this.matchBadge.lineStyle(3, 0x103850);
+    this.matchBadge.beginPath().moveTo(-6, 0).lineTo(-1, 5).lineTo(7, -5).strokePath();
+    this.matchBadge.setVisible(false);
 
     this.buildHud(st);
 
@@ -1016,7 +1033,8 @@ export class PrismScene extends Phaser.Scene {
     const inFlight = getInFlight(st);
     const lead = inFlight[0];
     const warning = !!(lead && lead.warning);
-    const locked = !!(lead && lead.locked);
+    const locked = lead?.color === intakeColor(st);
+    this.matchBadge.setVisible(locked);
     const pulse = 0.5 + 0.5 * Math.sin(this.clock * 12);
     let bayColor = UI.night2;
     let bayAlpha = 0.3;
@@ -1025,7 +1043,7 @@ export class PrismScene extends Phaser.Scene {
       bayAlpha = 0.55 + 0.35 * pulse;
     } else if (locked) {
       bayColor = PAL.teal.bright;
-      bayAlpha = 0.42 + 0.14 * pulse;
+      bayAlpha = 0.66 + 0.12 * pulse;
     }
     this.bayGlow.setTint(bayColor).setAlpha(bayAlpha);
 
@@ -1036,7 +1054,7 @@ export class PrismScene extends Phaser.Scene {
     const by = L.gateY - 3;
     g.fillStyle(0x0F1E36, 0.92);
     g.fillRoundedRect(bx, by, 62, 14, 7);
-    g.lineStyle(2.2, warning ? 0xff5d7e : locked ? PAL.teal.base : UI.night2, warning ? 0.95 : 0.6);
+    g.lineStyle(locked ? 3.5 : 2.2, warning ? 0xff5d7e : locked ? 0x63ffe9 : UI.night2, warning || locked ? 1 : 0.6);
     g.strokeRoundedRect(bx, by, 62, 14, 7);
 
     // Exclamation badge for wrong lobe at the bay
@@ -1351,6 +1369,7 @@ export class PrismScene extends Phaser.Scene {
       },
       displayedSeals: this.lastHud.seals,
       displayedTime: this.lastHud.clockStr,
+      matchVisible: !!this.matchBadge?.visible,
       warningBadgeAlpha: this.warnBadge ? this.warnBadge.alpha : 0,
       bayGlowTint: this.bayGlow ? this.bayGlow.tintTopLeft : null,
       bayGlowAlpha: this.bayGlow ? this.bayGlow.alpha : 0,
