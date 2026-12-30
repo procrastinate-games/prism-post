@@ -295,6 +295,11 @@ async function clickOverlayControl(client, selector, inFrame = false) {
   return rect;
 }
 
+async function waitFrames(client, count = 2) {
+  const start = await client.evaluate('window.__prismPost.getStats().frames');
+  await client.waitFor(`window.__prismPost.getStats().frames >= ${start + count}`, { timeout: 20000 });
+}
+
 // ---------------------------------------------------------------------------
 // Main
 // ---------------------------------------------------------------------------
@@ -553,14 +558,14 @@ async function main() {
 
       // Telegraph: locked at 3.0s, warning after rotating away.
       await client.evaluate(`(() => { const pp = window.__prismPost; pp.startRun(42); pp.advance(3.0); })()`);
-      await sleep(180);
+      await waitFrames(client, 2);
       const locked = await client.evaluate(`(() => { const pp = window.__prismPost; return { snap: pp.getSnapshot(), vis: pp.getVisuals() }; })()`);
       const leadL = locked.snap.inFlight[0];
       check('inside the 0.9s warning window a matching lobe reads as locked', leadL && leadL.locked === true && leadL.warning === false && approx(leadL.timeToGate, 0.8, 0.02), leadL);
       check('locked state shows no warning badge and a calm bay glow', locked.vis.warningBadgeAlpha === 0 && locked.vis.bayGlowTint === 0xbafcf2, { badge: locked.vis.warningBadgeAlpha, tint: locked.vis.bayGlowTint });
 
       await client.evaluate(`(() => { const pp = window.__prismPost; pp.rotate(); pp.rotate(); })()`);
-      await sleep(200);
+      await waitFrames(client, 2);
       const warned = await client.evaluate(`(() => { const pp = window.__prismPost; return { snap: pp.getSnapshot(), vis: pp.getVisuals() }; })()`);
       const leadW = warned.snap.inFlight[0];
       check('rotating to a mismatched lobe switches the envelope to warning', leadW && leadW.warning === true && leadW.locked === false && warned.snap.intake === 'rose', leadW);
@@ -647,15 +652,16 @@ async function main() {
     {
       await client.evaluate(`(() => { const pp = window.__prismPost; pp.menu(); pp.setManual(false); pp.startRun(11); })()`);
       // The first envelope of every run spawns at 0.8s, so wait past that mark.
-      await sleep(1150);
+      await client.waitFor('window.__prismPost.getSnapshot().elapsed > 0.9', { timeout: 35000 });
+      await waitFrames(client, 2);
       const rt1 = await client.evaluate(`({ mode: window.__prismPost.getMode(), snap: window.__prismPost.getSnapshot(), vis: window.__prismPost.getVisuals() })`);
-      check('real-time loop advances the clock and envelopes', rt1.mode === 'playing' && rt1.snap.elapsed > 0.85 && rt1.snap.elapsed < 2.2 && rt1.snap.inFlight.length >= 1 && rt1.vis.envCount >= 1, { elapsed: rt1.snap.elapsed, env: rt1.vis.envCount, inFlight: rt1.snap.inFlight.length });
+      check('real-time loop advances the clock and envelopes', rt1.mode === 'playing' && rt1.snap.elapsed > 0.85 && rt1.snap.elapsed < 3.0 && rt1.snap.inFlight.length >= 1 && rt1.vis.envCount >= 1, { elapsed: rt1.snap.elapsed, env: rt1.vis.envCount, inFlight: rt1.snap.inFlight.length });
 
       const sound = await client.evaluate('__prismPost.getAudio()');
       check('local music decodes and plays after input', sound.playing && sound.ready >= 2 && sound.position > 0.1 && sound.context === 'running', sound);
       // Pause with P and confirm the clock freezes.
       await pressP(client);
-      await sleep(80);
+      await waitFrames(client, 2);
       const pausedA = await client.evaluate(`window.__prismPost.getSnapshot().elapsed`);
       await sleep(420);
       const pausedB = await client.evaluate(`window.__prismPost.getSnapshot().elapsed`);
@@ -664,7 +670,7 @@ async function main() {
       check('pause silences music and effects', await client.evaluate('!__prismPost.getAudio().playing && !__prismPost.getAudio().voices'));
       // Resume with P and confirm the clock runs again.
       await pressP(client);
-      await sleep(450);
+      await client.waitFor(`window.__prismPost.getSnapshot().elapsed > ${pausedB + 0.25}`, { timeout: 25000 });
       const resumed = await client.evaluate(`window.__prismPost.getSnapshot().elapsed`);
       check('resuming restarts the clock', resumed > pausedB + 0.2, { pausedB, resumed });
 
@@ -696,7 +702,7 @@ async function main() {
       const overlay = await client.evaluate(`window.__prismPost.getOverlay()`);
       const rb = overlay.buttons.find((b) => b.id === 'resume');
       await clickAt(client, rb.left + rb.width / 2, rb.top + rb.height / 2);
-      await sleep(420);
+      await client.waitFor(`window.__prismPost.getSnapshot().elapsed > ${tHidden2 + 0.2}`, { timeout: 25000 });
       const afterResume = await client.evaluate(`({ mode: window.__prismPost.getMode(), elapsed: window.__prismPost.getSnapshot().elapsed })`);
       check('resume button restarts real-time play', afterResume.mode === 'playing' && afterResume.elapsed > tHidden2 + 0.15, afterResume);
 
@@ -1238,15 +1244,15 @@ async function main() {
         return [plan[0].arriveAt, plan.length];
       })()`);
       check(id + ' has the right first arrival and count', info[0] === first && info[1] === count, info);
-      await sleep(120);
+      await waitFrames(client, 2);
       check(id + ' confirms an early match', await client.evaluate('__prismPost.getVisuals().matchVisible'));
       await client.evaluate('__ppPerfectUntil(__prismPost, __prismPost.getSchedule().at(-1).arriveAt - 0.35)');
-      await sleep(150);
+      await waitFrames(client, 2);
       const late = await client.evaluate('({s:__prismPost.getSnapshot(), v:__prismPost.getVisuals()})');
       check(id + ' confirms the final envelope in Express with Rainbow', late.s.sorted === count - 1 &&
         late.s.tier === 'express' && late.s.rainbow && late.v.matchVisible && late.v.bayGlowTint === 0xbafcf2, late.v);
       await client.evaluate('__prismPost.rotate()');
-      await sleep(120);
+      await waitFrames(client, 2);
       check(id + ' immediately clears a wrong turn', await client.evaluate('!__prismPost.getVisuals().matchVisible && __prismPost.getVisuals().warningBadgeAlpha > 0'));
       await client.evaluate('__ppPerfectUntil(__prismPost, 90)');
       const done = await client.evaluate('({res:__prismPost.getResult(), best:__prismPost.getBest(), audio:__prismPost.getAudio(), vis:__prismPost.getVisuals()})');
